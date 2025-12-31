@@ -1,0 +1,108 @@
+// /**
+//  * 大屏自适应配置说明
+//  * 
+//  * 设计稿基准尺寸：1920px × 1080px
+//  * 转换规则：1rem = 19.2px (设计稿宽度/100)
+//  * 
+//  * 使用方式：
+//  * 1. 直接使用px单位，postcss-pxtorem会自动转换为rem
+//  * 2. 设计稿中的100px = 100/19.2 ≈ 5.2rem
+//  * 3. 如果不想转换，使用 .ignore 类名包裹，或使用 /*no*/ 注释
+//  * 
+//  * 示例：
+//  * width: 100px;  // 会自动转换为 rem
+//  * width: 100px; /*no*/  // 不会转换，保持px
+//  */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #app {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: #000;
+  overflow: hidden;
+}
+
+/* // 星星动画 */
+.star {
+  position: absolute;
+  background: #fff;
+  border-radius: 50%;
+  animation: twinkle 2s infinite ease-in-out;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 1; }
+}
+
+/* // 过渡动画 */
+.fade-enter-active, .fade-leave-active {
+  transition: opacity 1s ease;
+}
+.fade-enter, .fade-leave-to {
+  opacity: 0;
+}
+
+.slide-fade-enter-active {
+  transition: all 0.8s ease;
+}
+.slide-fade-leave-active {
+  transition: all 0.5s cubic-bezier(1.0, 0.5, 0.8, 1.0);
+}
+.slide-fade-enter, .slide-fade-leave-to {
+  transform: scale(0.8);
+  opacity: 0;
+}
+
+/* // 地图容器 */
+.map-container {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 80%;
+  height: 80%;
+  z-index: 10;
+}
+
+/* // 数据面板 */
+.data-panel {
+  position: absolute;
+  z-index: 10;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.7);
+  border: 1px solid #1E90FF;
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: 0 0 15px rgba(30, 144, 255, 0.5);
+}
+
+.left-panel {
+  top: 50%;
+  left: 20px;
+  transform: translateY(-50%);
+  width: 300px;
+  height: 60%;
+}
+
+.right-panel {
+  top: 50%;
+  right: 20px;
+  transform: translateY(-50%);
+  width: 300px;
+  height: 60%;
+}
+
+.top-panel {
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60%;
+  height: 150px;
+}
