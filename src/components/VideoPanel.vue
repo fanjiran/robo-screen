@@ -10,7 +10,10 @@
         <!-- 多视频布局 -->
         <div class="video-grid">
           <div v-for="(video, index) in videos" :key="index" class="video-item">
-            <video :src="video.src" :alt="video.name" class="video-img"></video>
+            <WebRTCPlayerSRS
+                srsApi="http://10.0.7.39:1985/rtc/v1/play/"
+                streamUrl="webrtc://10.0.7.39/live/my_camera"
+            />
             <div class="video-desc">{{ video.name }}</div>
           </div>
         </div>
@@ -28,16 +31,21 @@
         </div>
       </div>
     </div>
-  </div>  
-  
+  </div>
+
 </template>
 
 <script>
+// eslint-disable-next-line no-unused-vars
+import WebRTCPlayerSRS from "@/components/Common/WebRTCPlayerSRS.vue";
 export default {
+  components: {
+    WebRTCPlayerSRS
+  },
   props: {
     title: { type: String, required: true },
-    videos: { 
-      type: Array, 
+    videos: {
+      type: Array,
       required: true,
       default: () => []
     }
