@@ -29,6 +29,7 @@
         <header class="page-header">
           <div class="header-bg">
             智能作业中心
+            <tab-nav></tab-nav>
           </div>
           <div class="header-right">
             <!-- 新增：全屏/退出全屏按钮 -->
@@ -94,10 +95,10 @@ import VideoPanel from '@/components/project/VideoPanel.vue';
 import LeftAside from '@/components/project/LeftAside.vue';
 import RightAside from '@/components/project/RightAside.vue';
 import AlarmList from '@/components/AlarmList.vue'
-
+import TabNav from '@/components/Common/TabNav.vue'
 export default {
   name: 'BigScreen',
-  components: {  ProjectMap, VideoPanel, LeftAside,RightAside,WorkList,AlarmList },
+  components: {TabNav,  ProjectMap, VideoPanel, LeftAside,RightAside,WorkList,AlarmList },
   data() {
     return {
       stage:'full-interface',
@@ -263,7 +264,7 @@ export default {
 };
 </script>
 
-<style lang="scss">
+<style lang="scss" scoped>
 /* 全局布局 */
 #app {
   display: flex;
@@ -377,6 +378,7 @@ body{
 }
 .side-panel {
   width: 500px;
+  height: 100%;
   display: flex;
   flex-direction: column;
   gap: 11px;

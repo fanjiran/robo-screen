@@ -31,6 +31,7 @@
         <header class="page-header">
           <div class="header-bg">
             鸿鹄智览 · 觅净未来
+             <tab-nav></tab-nav>
           </div>
           <!-- <h1 class="title glow-text">鸿图智览·觅净未来</h1> -->
           <div class="header-right">
@@ -93,10 +94,10 @@ import AlarmList from '@/components/AlarmList.vue';
 import VideoPanel from '@/components/VideoPanel.vue';
 import LeftAside from '@/components/LeftAside.vue';
 import RightAside from '@/components/RightAside.vue'
-
+import TabNav from '@/components/Common/TabNav.vue'
 export default {
   name: 'BigScreen',
-  components: {  MapChart, AlarmList, VideoPanel, LeftAside,RightAside },
+  components: { TabNav, MapChart, AlarmList, VideoPanel, LeftAside,RightAside },
   // Earth3D
   data() {
     return {
@@ -274,7 +275,7 @@ export default {
 };
 </script>
 
-<style lang="scss">
+<style lang="scss" scoped>
 /* 全局布局 */
 #app {
   display: flex;
@@ -387,6 +388,7 @@ body{
 }
 .side-panel {
   width: 500px;
+  height: 100%;
   display: flex;
   flex-direction: column;
   gap: 11px;

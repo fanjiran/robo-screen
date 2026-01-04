@@ -117,7 +117,7 @@ export default {
             {
               "featureType": "arterial", // 主干道（深青绿）
               "elementType": "all",
-              "stylers": { "color": "#075E50", "lightness": -20 }
+              "stylers": { "color": "#255148", "lightness": -20 }
             },
             {
               "featureType": "local", // 小路（浅青绿）
@@ -263,7 +263,7 @@ export default {
   min-height: 480px;
   background: #052F29; /* 截图同款深色背景（地图加载前兜底） */
   position: relative;
-  opacity: 0.5;
+  opacity: 0.8;
 }
 
 /* 禁止地图标记图片拖拽/点击穿透 */
