@@ -15,9 +15,13 @@
           role="button"
           tabindex="0"
         >
-          <div class="thumb" :style="{ backgroundImage: `url(${v.src})` }">
-            <div class="play-circle" />
-          </div>
+          <WebRTCPlayerSRS
+              srsApi="http://10.0.7.39:1985/rtc/v1/play/"
+              streamUrl="webrtc://10.0.7.39/live/my_camera"
+          />
+<!--          <div class="thumb" :style="{ backgroundImage: `url(${v.src})` }">-->
+<!--            <div class="play-circle" />-->
+<!--          </div>-->
           <div class="video-caption">{{ v.name }}</div>
         </div>
       </div>
@@ -26,8 +30,13 @@
 </template>
 
 <script>
+// eslint-disable-next-line no-unused-vars
+import WebRTCPlayerSRS from "@/components/Common/WebRTCPlayerSRS.vue";
 export default {
   name: 'ProjectVideoPanel',
+  components: {
+    WebRTCPlayerSRS
+  },
   props: {
     title: { type: String, default: '作业监控' },
     // videos: { type: Array, default: () => [] }

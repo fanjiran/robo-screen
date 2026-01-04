@@ -3,12 +3,20 @@
   <div class="left">
       <div class="side-panel left-bg">   
         <div class="video-small">
-          <div class="side-title">左前视频</div>
-          <img :src="videos[0].src" alt="left1" />
+          <div class="side-title">左前视频</div> 
+          
+          <WebRTCPlayerSRS
+                srsApi="http://10.0.7.39:1985/rtc/v1/play/"
+                streamUrl="webrtc://10.0.7.39/live/my_camera"
+            />
+          <!-- <img :src="videos[0].src" alt="left1" /> -->
         </div>
         <div class="video-small">
           <div class="side-title">左后视频</div>
-          <img :src="videos[1].src" alt="left2" />
+          <WebRTCPlayerSRS
+                srsApi="http://10.0.7.39:1985/rtc/v1/play/"
+                streamUrl="webrtc://10.0.7.39/live/my_camera"
+            />
         </div>
       </div>
     </div>
@@ -18,10 +26,16 @@
         <div class="content-inner">
           <div class="main-video">
             <div class="top-title">正前方视频</div>
-            <img :src="videos[0].src" alt="main1" /></div>
+            <WebRTCPlayerSRS
+                srsApi="http://10.0.7.39:1985/rtc/v1/play/"
+                streamUrl="webrtc://10.0.7.39/live/my_camera"
+            /></div>
           <div class="main-video">
             <div class="top-title">正后方视频</div>
-            <img :src="videos[1].src" alt="main2" />
+            <WebRTCPlayerSRS
+                srsApi="http://10.0.7.39:1985/rtc/v1/play/"
+                streamUrl="webrtc://10.0.7.39/live/my_camera"
+            />
           </div>
         </div>
       </div>
@@ -29,11 +43,17 @@
     <div class="right">
       <div class="side-panel right-bg">   
         <div class="video-small">
-          <img :src="videos[0].src" alt="left1" />
+          <WebRTCPlayerSRS
+                srsApi="http://10.0.7.39:1985/rtc/v1/play/"
+                streamUrl="webrtc://10.0.7.39/live/my_camera"
+            />
           <div class="side-title">右前视频</div>
         </div>
         <div class="video-small">
-          <img :src="videos[1].src" alt="left2" />
+          <WebRTCPlayerSRS
+                srsApi="http://10.0.7.39:1985/rtc/v1/play/"
+                streamUrl="webrtc://10.0.7.39/live/my_camera"
+            />
           <div class="side-title">右后视频</div>
         </div>
       </div>
@@ -42,8 +62,13 @@
 </template>
 
 <script>
+  // eslint-disable-next-line no-unused-vars
+import WebRTCPlayerSRS from "@/components/Common/WebRTCPlayerSRS.vue";
 export default {
   name: 'homeworkFooter',
+  components: {
+    WebRTCPlayerSRS
+  },
   props: {
     title: { type: String, default: '作业监控' },
     // videos: { type: Array, default: () => [] }
