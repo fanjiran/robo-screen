@@ -65,6 +65,7 @@
 
             <!-- 中间地图区 -->
             <section class="map-area">
+            中间区域
               <!-- <transition name="map-fade" mode="out-in">
                 <ProjectMap
                   v-if="mapLoaded"
