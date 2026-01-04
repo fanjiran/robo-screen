@@ -12,7 +12,7 @@
           <div v-for="(video, index) in videos" :key="index" class="video-item">
             <WebRTCPlayerSRS
                 srsApi="http://10.0.7.35:1985/rtc/v1/play/"
-                streamUrl="webrtc://10.0.7.35/live/lane_stream"
+                streamUrl="webrtc://10.0.7.35/live/my_camera"
             />
             <div class="video-desc">{{ video.name }}</div>
           </div>
@@ -37,8 +37,11 @@
 
 <script>
 // eslint-disable-next-line no-unused-vars
-import WebRtcPlayerSrsPlayerSrs from "@/components/Common/WebRTCPlayerSRS.vue";
+import WebRTCPlayerSRS from "@/components/Common/WebRTCPlayerSRS.vue";
 export default {
+  components: {
+    WebRTCPlayerSRS
+  },
   props: {
     title: { type: String, required: true },
     videos: {

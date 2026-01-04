@@ -17,7 +17,7 @@
         >
           <WebRTCPlayerSRS
               srsApi="http://10.0.7.35:1985/rtc/v1/play/"
-              streamUrl="webrtc://10.0.7.35/live/lane_stream"
+              streamUrl="webrtc://10.0.7.35/live/my_camera"
           />
 <!--          <div class="thumb" :style="{ backgroundImage: `url(${v.src})` }">-->
 <!--            <div class="play-circle" />-->
@@ -31,9 +31,12 @@
 
 <script>
 // eslint-disable-next-line no-unused-vars
-import WebRtcPlayerSrsPlayerSrs from "@/components/Common/WebRTCPlayerSRS.vue";
+import WebRTCPlayerSRS from "@/components/Common/WebRTCPlayerSRS.vue";
 export default {
   name: 'ProjectVideoPanel',
+  components: {
+    WebRTCPlayerSRS
+  },
   props: {
     title: { type: String, default: '作业监控' },
     // videos: { type: Array, default: () => [] }
