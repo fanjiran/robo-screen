@@ -209,7 +209,7 @@ export default {
 /* 样式完全保留，无需修改 */
 .dashboard-container {
   position: relative;
-  /* height: 538px; */
+  height: 538px;
   border-radius: 12px;
   padding: 18px;
   box-sizing: border-box;
@@ -221,13 +221,12 @@ export default {
 }
 
 .gauge-group {
-  height: 387px;
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr 1fr;
-  /* gap: 16px; */
-  /* flex: 1; */
-  /* margin-bottom: 22px; */
+  gap: 16px;
+  flex: 1;
+  margin-bottom: 22px;
 }
 
 .gauge-item {
