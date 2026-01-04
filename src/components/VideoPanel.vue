@@ -11,8 +11,8 @@
         <div class="video-grid">
           <div v-for="(video, index) in videos" :key="index" class="video-item">
             <WebRTCPlayerSRS
-                srsApi="http://10.0.7.35:1985/rtc/v1/play/"
-                streamUrl="webrtc://10.0.7.35/live/my_camera"
+                srsApi="http://10.0.7.39:1985/rtc/v1/play/"
+                streamUrl="webrtc://10.0.7.39/live/my_camera"
             />
             <div class="video-desc">{{ video.name }}</div>
           </div>

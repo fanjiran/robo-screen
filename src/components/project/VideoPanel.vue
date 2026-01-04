@@ -16,8 +16,8 @@
           tabindex="0"
         >
           <WebRTCPlayerSRS
-              srsApi="http://10.0.7.35:1985/rtc/v1/play/"
-              streamUrl="webrtc://10.0.7.35/live/my_camera"
+              srsApi="http://10.0.7.39:1985/rtc/v1/play/"
+              streamUrl="webrtc://10.0.7.39/live/my_camera"
           />
 <!--          <div class="thumb" :style="{ backgroundImage: `url(${v.src})` }">-->
 <!--            <div class="play-circle" />-->
