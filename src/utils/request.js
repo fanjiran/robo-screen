@@ -6,7 +6,8 @@
 import axios from 'axios'
 import { Message, MessageBox } from 'element-ui'
 import store from '@/store'
-import { getToken } from '@/utils/auth'
+import { getToken, setToken, removeToken } from '@/utils/auth'
+import { refreshTokenRequest } from '@/services/authService'
 
 // 创建axios实例
 const service = axios.create({
@@ -116,6 +117,56 @@ service.interceptors.response.use(
     let message = '请求失败'
     
     if (error.response) {
+      // 如果是 401，尝试刷新 token（single-flight）
+      if (error.response.status === 401) {
+        const originalRequest = error.config || {}
+        // 防止重复重试
+        if (originalRequest._retry) {
+          // 已重试过，直接登出处理
+          store.dispatch('LogOut').then(() => {
+            location.reload()
+          })
+          return Promise.reject(error)
+        }
+        originalRequest._retry = true
+
+        // 队列管理：如果正在刷新，排队等待
+        if (service.__isRefreshing) {
+          return new Promise((resolve, reject) => {
+            service.__refreshSubscribers = service.__refreshSubscribers || []
+            service.__refreshSubscribers.push((token) => {
+              if (!token) return reject(error)
+              originalRequest.headers['Authorization'] = 'Bearer ' + token
+              resolve(service(originalRequest))
+            })
+          })
+        }
+
+        service.__isRefreshing = true
+        service.__refreshSubscribers = service.__refreshSubscribers || []
+
+        return new Promise((resolve, reject) => {
+          refreshTokenRequest().then(({ token }) => {
+            // 保存并重试队列
+            setToken(token);
+            service.__isRefreshing = false;
+            (service.__refreshSubscribers || []).forEach(cb => cb(token));
+            service.__refreshSubscribers = [];
+            originalRequest.headers['Authorization'] = 'Bearer ' + token;
+            resolve(service(originalRequest));
+          }).catch((refreshErr) => {
+            service.__isRefreshing = false;
+            (service.__refreshSubscribers || []).forEach(cb => cb(null));
+            service.__refreshSubscribers = [];
+            // 刷新失败 -> 登出
+            try { removeToken(); } catch (e) { console.warn(e); }
+            store.dispatch('LogOut').then(() => {
+              location.reload();
+            });
+            reject(refreshErr);
+          });
+        });
+      }
       switch (error.response.status) {
         case 400:
           message = '请求参数错误'

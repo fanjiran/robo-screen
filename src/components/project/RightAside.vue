@@ -7,8 +7,8 @@
         <div class="work-cards">
             <div class="work-cards-content">
                 <div class="hex-card">
-                    <div class="num">800000</div>
-                    <div class="label">计划作业量</div>
+                    <div class="num">{{ missionSummaryData.totalTask }}</div>
+                    <div class="label">总任务数</div>
                 </div>
 
                 <div class="hex-card center">
@@ -17,8 +17,8 @@
                 </div>
 
                 <div class="hex-card">
-                    <div class="num">400000</div>
-                    <div class="label">已完成作业量</div>
+                    <div class="num">{{ missionSummaryData.completedTask }}</div>
+                    <div class="label">完成任务数</div>
                 </div>
             </div>
         </div>
@@ -31,7 +31,7 @@
                     <div class="label">线路数</div>
                 </div>
                 <div class="customer-info">
-                    <div class="value">94 <span>条</span></div>
+                    <div class="value">{{ missionSummaryData.routeCount }} <span>条</span></div>
                 </div>
             </div>
         </div>
@@ -42,10 +42,10 @@
                     <img src="@/assets/project/总里程.png" alt="客户图标" />
                 </div>
                 <div class="customer-info">
-                    <div class="label">计划作业里程</div>
+                    <div class="label">计划作业面积</div>
                 </div>
                 <div class="customer-info">
-                    <div class="value">94 <span>公里</span></div>
+                    <div class="value">{{ missionSummaryData.plannedArea }} <span>m²</span></div>
                 </div>
             </div>
         </div>
@@ -55,10 +55,10 @@
                     <img src="@/assets/project/已完成总里程.png" alt="客户图标" />
                 </div>
                 <div class="customer-info">
-                    <div class="label">已完成量程</div>
+                    <div class="label">已完成面积</div>
                 </div>
                 <div class="customer-info">
-                    <div class="value">94 <span>公里</span></div>
+                    <div class="value">{{ missionSummaryData.completedArea }} <span>m²</span></div>
                 </div>
             </div>
         </div>
@@ -71,7 +71,10 @@
     export default {
         name: 'RightAside',
         props: {
-           
+            missionSummaryData:{
+                typeof:Object,
+                default:{}
+            }
         },
         data() {
             return {
@@ -181,7 +184,7 @@
     display:flex;
     align-items:center;
     /* gap:30px; */
-    padding:0 29px;
+    padding:0 0px 0 35px;
 }
 .customer-info .label{
     margin-left: 50px;

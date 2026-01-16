@@ -148,6 +148,8 @@ export default {
       // 加载成功回调
       script.onload = () => {
         console.log('3D地球bundle.js加载完成')
+        // 通知父组件地球加载完成
+        this.$emit('earth-loaded')
         // 若原特效加载完成后需要隐藏loading，可手动触发（匹配原逻辑）
         setTimeout(() => {
           const loading = document.getElementById('loading')

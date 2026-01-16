@@ -27,7 +27,15 @@
       <div class="video-content">
         <!-- 单视频布局 -->
         <div class="single-video">
-          <video :src="videos[0].src" :alt="videos[0].name" class="video-img" />
+          <div  class="video-img" v-if="title ==='作业视频'">
+            <WebRTCPlayerSRS
+                srsApi="http://10.0.7.39:1985/rtc/v1/play/"
+                streamUrl="webrtc://10.0.7.39/live/my_camera"
+            />
+          </div>
+          <div class="video-img" v-if="title ==='作业监控'">
+            <HomeWorking></HomeWorking>
+          </div>
         </div>
       </div>
     </div>
@@ -38,9 +46,11 @@
 <script>
 // eslint-disable-next-line no-unused-vars
 import WebRTCPlayerSRS from "@/components/Common/WebRTCPlayerSRS.vue";
+import HomeWorking from '@/components/homework/HomeWorking.vue';
 export default {
   components: {
-    WebRTCPlayerSRS
+    WebRTCPlayerSRS,
+    HomeWorking
   },
   props: {
     title: { type: String, required: true },
@@ -137,7 +147,7 @@ export default {
 .video-card2 {
   /* 填满父格子，单视频面板（中间或右侧） */
   width: 100%;
-  height: 100%;
+  height: 278px;
   display: flex;
   flex-direction: column;
   background: url(@/assets/images/bottom-center.png) no-repeat center;
@@ -150,7 +160,7 @@ export default {
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: calc(100% - 48px - 14px); /* 减去 title-bar 高度与 margin-top，确保视频区垂直居中 */
+  height:100%; /* 减去 title-bar 高度与 margin-top，确保视频区垂直居中 */
 }
 
 .video-img {
@@ -160,7 +170,7 @@ export default {
 .single-video .video-img {
   /* 中间/右侧单视频尺寸 */
   width: 320px;
-  /* height: 170px; */
+  height: 200px;
   border: 0.08vw solid #00FFE0;
   border-radius: 0.3vw;
 }

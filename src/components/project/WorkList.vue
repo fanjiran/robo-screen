@@ -12,25 +12,25 @@
           <thead>
             <tr>
               <th>排名</th>
-              <th>车牌号</th>
-              <th>当日里程</th>
-              <th>累计里程</th>
+              <th>名称</th>
+              <th>当日面积</th>
+              <th>累计面积</th>
             </tr>
           </thead>
           <tbody>
             <tr 
-              v-for="(item, index) in mileageList" 
-              :key="item.rank"
+              v-for="(item, index) in mileageRankingData" 
+              :key="item.index"
               :class="index % 2 === 0 ? 'row-bg-dark' : 'row-bg-light'"
             >
               <td>
-                <span class="rank-badge" :class="getRankBadgeClass(item.rank)">
-                  {{ item.rank }}
+                <span class="rank-badge" :class="getRankBadgeClass(index+1)">
+                  {{ index+1 }}
                 </span>
               </td>
-              <td>{{ item.carNo }}</td>
-              <td>{{ item.dailyMileage }}</td>
-              <td>{{ item.totalMileage }}</td>
+              <td>{{ item.vehicleName }}</td>
+              <td>{{ item.area }}</td>
+              <td>{{ item.accumulatedArea }}</td>
             </tr>
           </tbody>
         </table>
@@ -42,7 +42,7 @@
   export default {
     name: 'MileageRanking',
     props: {
-      mileageList: {
+      mileageRankingData: {
         type: Array,
         default: () => [
           { rank: 1, carNo: 'QX102-7', dailyMileage: '19849 公里', totalMileage: '19849 公里' },
@@ -177,8 +177,8 @@
     font-size: 12px;
     text-align: center;
   }
-  .badge-first { background-color: #FF4D4D; }
-  .badge-second { background-color: #FFCC00; }
-  .badge-third { background-color: #00CC66; }
+  .badge-first { background-color: #FFD700; }
+  .badge-second { background-color: #C0C0C0; }
+  .badge-third { background-color: #B87333; }
   .badge-default { background-color: #666; }
   </style>

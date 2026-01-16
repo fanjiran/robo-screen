@@ -32,6 +32,7 @@
 <script>
 // eslint-disable-next-line no-unused-vars
 import WebRTCPlayerSRS from "@/components/Common/WebRTCPlayerSRS.vue";
+import {projectDevices} from "@/api/work/plan"
 export default {
   name: 'ProjectVideoPanel',
   components: {
@@ -51,6 +52,16 @@ export default {
       ]
     };
   },
+  mounted(){
+    this._projectDevices()
+  },
+  methods:{
+    _projectDevices() {
+      projectDevices(1).then(response => {
+        console.log(response)
+      });
+    },
+  }
 };
 </script>
 

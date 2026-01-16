@@ -30,7 +30,7 @@ export default new Router({
     // 默认路由重定向到大屏页面
     {
       path: '/',
-      redirect: '/homework-monitoring'
+      redirect: '/big-screen'
     }
   ]
 })
