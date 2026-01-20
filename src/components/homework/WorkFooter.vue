@@ -4,19 +4,24 @@
       <div class="side-panel left-bg">   
         <div class="video-small">
           <div class="side-title">左前视频</div> 
-          
-          <WebRTCPlayerSRS
+          <div class="video-small-item">
+             <WebRTCPlayerSRS
                 srsApi="http://10.0.7.39:1985/rtc/v1/play/"
                 streamUrl="webrtc://10.0.7.39/live/my_camera"
             />
+          </div>
+         
           <!-- <img :src="videos[0].src" alt="left1" /> -->
         </div>
         <div class="video-small">
           <div class="side-title">左后视频</div>
-          <WebRTCPlayerSRS
+          <div class="video-small-item">
+            <WebRTCPlayerSRS
                 srsApi="http://10.0.7.39:1985/rtc/v1/play/"
                 streamUrl="webrtc://10.0.7.39/live/my_camera"
             />
+          </div>
+          
         </div>
       </div>
     </div>
@@ -26,16 +31,23 @@
         <div class="content-inner">
           <div class="main-video">
             <div class="top-title">正前方视频</div>
-            <WebRTCPlayerSRS
-                srsApi="http://10.0.7.39:1985/rtc/v1/play/"
-                streamUrl="webrtc://10.0.7.39/live/my_camera"
-            /></div>
+            <div class="main-video-item">
+              <WebRTCPlayerSRS
+                  srsApi="http://10.0.7.39:1985/rtc/v1/play/"
+                  streamUrl="webrtc://10.0.7.39/live/my_camera"
+              />
+            </div>
+            
+          </div>
           <div class="main-video">
             <div class="top-title">正后方视频</div>
-            <WebRTCPlayerSRS
+            <div class="main-video-item">
+              <WebRTCPlayerSRS
                 srsApi="http://10.0.7.39:1985/rtc/v1/play/"
                 streamUrl="webrtc://10.0.7.39/live/my_camera"
             />
+            </div>
+            
           </div>
         </div>
       </div>
@@ -43,17 +55,22 @@
     <div class="right">
       <div class="side-panel right-bg">   
         <div class="video-small">
-          <WebRTCPlayerSRS
+          <div class="video-small-item">
+            <WebRTCPlayerSRS
                 srsApi="http://10.0.7.39:1985/rtc/v1/play/"
                 streamUrl="webrtc://10.0.7.39/live/my_camera"
             />
+          </div>
+          
           <div class="side-title">右前视频</div>
         </div>
         <div class="video-small">
-          <WebRTCPlayerSRS
+          <div class="video-small-item">
+            <WebRTCPlayerSRS
                 srsApi="http://10.0.7.39:1985/rtc/v1/play/"
                 streamUrl="webrtc://10.0.7.39/live/my_camera"
             />
+          </div>
           <div class="side-title">右后视频</div>
         </div>
       </div>
@@ -148,9 +165,10 @@ export default {
   width: 100%;
   align-items: center;
   justify-items: center;
-  padding: 16px 40px 0 36px;
+  padding: 25px 40px 0 36px;
 }
-.left .video-small img {
+
+.left .video-small-item {
   width: 316px;
   height: 140px;
   object-fit: cover;
@@ -160,7 +178,7 @@ export default {
   border: 1px solid rgba(255,255,255,0.04);
   margin-left: 16px;
 }
-.right .video-small img {
+.right .video-small-item{
   width: 316px;
   height: 140px;
   object-fit: cover;
@@ -173,7 +191,7 @@ export default {
 
 
 .top-title {
-  width: 313px;
+  width: 100%;
   height: 49px;
   line-height: 49px;
   background: url("~@/assets/homework/title.png") no-repeat center;
@@ -196,17 +214,13 @@ export default {
   gap: 10px;
   padding: 20px 40px;
 }
-.main-video {
-  
-
-  
-}
-.main-video img {
+.main-video-item{
+  height: 252px;
   width: 100%;
-  height: 100%;
   object-fit: cover;
   display: block;
 }
+
 
 @media (max-width: 1200px) {
   .footer-layout { grid-template-columns: repeat(3, 1fr); }

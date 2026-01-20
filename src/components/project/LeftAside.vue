@@ -11,42 +11,50 @@
         <div class="device-box">
           <!-- four corner stats -->
           <div class="stat corner top-left">
-            <div class="stat-value">{{ stats.online }}</div>
+            <div class="stat-value">{{ deviceDatas.onlineEquipment }}</div>
             <div class="stat-label">在线数</div>
           </div>
           <div class="stat corner top-right">
-            <div class="stat-value">{{ stats.offline }}</div>
+            <div class="stat-value">{{ deviceDatas.offlineEquipment }}</div>
             <div class="stat-label">离线数</div>
           </div>
           <div class="stat corner bottom-left">
-            <div class="stat-value">{{ stats.working }}</div>
+            <div class="stat-value">{{ deviceDatas.workingEquipment }}</div>
             <div class="stat-label">作业中</div>
           </div>
           <div class="stat corner bottom-right">
-            <div class="stat-value">{{ stats.idle }}</div>
+            <div class="stat-value">{{ deviceDatas.idleEquipment }}</div>
             <div class="stat-label">空闲数</div>
           </div>
 
           <!-- center circle -->
           <div class="circle-inner center-circle">
-            <div class="big-number">{{ stats.total }}</div>
+            <div class="big-number">{{ deviceDatas.totalEquipment }}</div>
             <div class="small-label">设备数</div>
           </div>
         </div>
       </div>
-
-      <!-- 底部三块卡片（设施数量） -->
       <div class="facilities">
-        <div
-          class="fac-card"
-          v-for="(f, idx) in facilities"
-          :key="idx"
-        >
+        <div class="fac-card">
           <div class="fac-icon">
-            <img :src="f.icon" alt="icon" class="iconicon" />
+            <img src="@/assets/project/left-bottom1-1.png" alt="icon" class="iconicon" />
           </div>
-          <div class="fac-value">{{ f.value }}</div>
-          <div class="fac-label">{{ f.label }}</div>
+          <div class="fac-value">{{ deviceDatas.waterPileTotal }}</div>
+          <div class="fac-label">加水桩</div>
+        </div>
+        <div class="fac-card">
+          <div class="fac-icon">
+            <img src="@/assets/project/left-bottom2-1.png" alt="icon" class="iconicon" />
+          </div>
+          <div class="fac-value">{{ deviceDatas.chargingPileTotal }}</div>
+          <div class="fac-label">充电桩</div>
+        </div>
+        <div class="fac-card">
+          <div class="fac-icon">
+            <img src="@/assets/project/left-bottom3-1.png" alt="icon" class="iconicon" />
+          </div>
+          <div class="fac-value">{{ deviceDatas.trashCanTotal }}</div>
+          <div class="fac-label">垃圾箱</div>
         </div>
       </div>
     </div>
@@ -55,15 +63,13 @@
  
 
 <script>
-import icon1 from '@/assets/project/left-bottom1-1.png';
-import icon2 from '@/assets/project/left-bottom2-1.png';
-import icon3 from '@/assets/project/left-bottom3-1.png';
+
 
 export default {
   name: 'ProjectLeftAside',
   data() {
     return {
-      countTimers: []
+      countTimers: [],
     };
   },
   props: {
@@ -77,13 +83,11 @@ export default {
         idle: 100
       })
     },
-    facilities: {
-      type: Array,
-      default: () => ([
-        { icon: icon1, value: '1000', label: '加水桩' },
-        { icon: icon2, value: '1000', label: '充电桩' },
-        { icon: icon3, value: '1000', label: '垃圾箱' }
-      ])
+    deviceDatas:{
+      type: Object,
+      default:()=>{
+        
+      }
     }
   }
   ,
@@ -141,6 +145,7 @@ export default {
   align-items: center;
   justify-content: center; /* ensure content centered horizontally in parent */
   box-sizing: border-box;
+
 }
 
 .title-bar{
@@ -213,9 +218,10 @@ export default {
     width: 140px;
     height: 140px;
     position: absolute;
-    left: 50%;
-    top: 30%;
+    left: 49.5%;
+    top: 32%;
     transform: translate(-50%,-50%);
+   
     z-index: 2;
     .big-number {
       color: #bffef1;
@@ -225,7 +231,8 @@ export default {
     }
     .small-label {
       color: #9fe7d9;
-      font-size: 12px;
+      font-size: 20px;
+      color: #fff;
       margin-top: 6px;
     }
   }

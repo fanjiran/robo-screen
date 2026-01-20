@@ -1,15 +1,14 @@
 <template>
   <div id="app">
-    <!-- <TabNav /> -->
-    <router-view/>
-      <!-- <Earth3D /> -->
+    <!-- 全局使用 keep-alive 缓存路由组件，提升页面切换时的数据保持 -->
+    <keep-alive>
+      <router-view/>
+    </keep-alive>
   </div>
 </template>
 
 <script>
-//  import TabNav from './components/TabNav.vue'
 export default {
- 
   name: 'App'
 }
 </script>

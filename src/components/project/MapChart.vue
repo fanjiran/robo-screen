@@ -6,18 +6,22 @@
 // 仅保留设计图指定的3种图标（删除蓝色图标）
 import redIcon from '@/assets/project/hong.png';
 import greenIcon from '@/assets/project/lv.png';
-import defaultIcon from '@/assets/project/marker.png';
+import defaultIcon from '@/assets/project/hui.png';
+import bulueIcon from '@/assets/project/lan.png';
+import yellowIcon from '@/assets/project/huang.png';
+// import baiduMapConvert from '@/utils/baiduMapConvert';
 
+import { projectVehicleList,lineInfoList } from '@/api/work/plan'
 const BAIDU_MAP_AK = '2xn0lRsm9D9UUl6AzO6l7xoszeLdvql1';
 
 export default {
   name: 'ProjectMap',
   props: {
     // 打点数据：[{ coord: [经度, 纬度], status: 状态, label: 标记文本（支持百分比） }]
-    points: {
-      type: Array,
-      default: () => []
-    },
+    // points: {
+    //   type: Array,
+    //   default: () => []
+    // },
     // 地图中心点（BD09经纬度）
     center: {
       type: Array,
@@ -32,13 +36,28 @@ export default {
   data() {
     return {
       map: null,
-      markers: []
+      markers: [],
+      vehicles:[],
+      lineInfoLists:[],
+      routes: [],
+      projectTimer: null,
+      points:[]
     };
   },
   mounted() {
     this.initBaiduMap();
+    this.onProjectChange()
+    this.getLineInfoList()
+    this.projectTimer = setInterval(() => {
+      this.onProjectChange();
+    }, 60000);
   },
-  beforeUnmount() {
+  beforeDestroy() {
+    if (this.projectTimer) {
+      clearInterval(this.projectTimer);
+      // 清空定时器实例，避免残留引用
+      this.projectTimer = null;
+    }
     try {
       this.map?.destroy();
       this.map = null;
@@ -49,11 +68,11 @@ export default {
     window.removeEventListener('resize', this.onResize);
   },
   watch: {
-    points: {
-      handler: 'renderMarkers',
-      deep: true,
-      immediate: true
-    }
+    // points: {
+    //   handler: 'renderMarkers',
+    //   deep: true,
+    //   immediate: true
+    // }
   },
   methods: {
     /** 加载百度地图脚本（修复异步加载逻辑） */
@@ -102,7 +121,7 @@ export default {
             {
               "featureType": "land", // 陆地底色（深青绿色）
               "elementType": "all",
-              "stylers": { "color": "#052F29", "lightness": -80 }
+              "stylers": { "color": "#002920", "lightness": -100 }
             },
             {
               "featureType": "water", // 水域（深黑青色）
@@ -112,7 +131,7 @@ export default {
             {
               "featureType": "highway", // 高速路（浅青蓝）
               "elementType": "all",
-              "stylers": { "color": "#0A8C78", "lightness": 10 }
+              "stylers": { "color": "#255148", "lightness": 10 }
             },
             {
               "featureType": "arterial", // 主干道（深青绿）
@@ -122,7 +141,7 @@ export default {
             {
               "featureType": "local", // 小路（浅青绿）
               "elementType": "all",
-              "stylers": { "color": "#097A68", "lightness": -10 }
+              "stylers": { "color": "#255148", "lightness": -10 }
             },
             {
               "featureType": "road", // 道路文字（亮青色）
@@ -132,7 +151,7 @@ export default {
             {
               "featureType": "building", // 建筑（深黑绿）
               "elementType": "all",
-              "stylers": { "color": "#042822" }
+              "stylers": { "color": "#255148" }
             },
             {
               "featureType": "poi", // 隐藏无关POI
@@ -142,7 +161,7 @@ export default {
             {
               "featureType": "boundary", // 行政边界（浅青绿）
               "elementType": "all",
-              "stylers": { "color": "#0B9E88", "lightness": -30 }
+              "stylers": { "color": "#255148", "lightness": -30 }
             },
             {
               "featureType": "label", // 全局文字（除道路外隐藏）
@@ -176,14 +195,163 @@ export default {
 
     /** 根据状态匹配设计图指定的图标（仅绿/红/默认） */
     getIconByStatus(status) {
-      if (!status) return defaultIcon;
+      // if (!status) return defaultIcon;
       const s = String(status).toLowerCase();
       // 匹配状态关键词：green/正常/online → 绿色；red/异常/offline → 红色
-      if (['online', 'green', '正常'].includes(s)) return greenIcon;
-      if (['offline', 'red', '异常'].includes(s)) return redIcon;
+      if (['0', 'green', '正常'].includes(s)) return greenIcon;
+      if (['3', 'red', '异常'].includes(s)) return redIcon;
+      if (['2', 'yellow', '充电中'].includes(s)) return yellowIcon;
+      if (['1', 'bulue', '作业中'].includes(s)) return bulueIcon;
+      if (['4', 'hui', '离线'].includes(s)) return defaultIcon;
+
       return defaultIcon; // 其他状态用默认图标
     },
+    getActionType(actionType){
+      if (actionType == null) return '';
+      const key = String(actionType).toUpperCase();
+      const map = {
+        'BOOT_SUCCESSFUL': '在线',
+        'IN_HOMEWORK': '作业中',
+        'CHARGE': '充电中',
+        'ADDING_WATER': '加水中',
+        'GARBAGE_DUMPING': '倒垃圾中',
+        'EXCEPTION_ALARM': '异常告警',
+        'EMERGENCY_STOP': '紧急停车',
+        'SHUT_DOWN': '离线',
+      };
+      return map[key] || actionType;
+    },
+    async onProjectChange() {
+      try {
+        this.loading = true;
+        const response = await projectVehicleList(1);
+        this.vehicles = response.data || [];
+        this.points = response.data.map(item=>{
+          const iconPath = this.getIconByStatus(item.status);
+          const actionType = this.getActionType(item.actionType) 
+          return{
+            coord:[item.longitude,item.latitude],
+            status:item.status,
+            label:item.vehicleNumber,
+            icon: iconPath,
+            actionType:actionType
+          }
 
+        })
+        // 获取车辆数据后立即在地图上打点
+        this.renderMarkers();
+      } catch (error) {
+        console.error('获取车辆信息：', error);
+        this.$message?.error('获取车辆信息失败');
+      } finally {
+        this.loading = false;
+      }
+    },
+    // 
+    async getLineInfoList() {
+      try {
+        this.loading = true;
+        const response = await lineInfoList(1);
+        this.lineInfoLists = response.data || [];
+        // 解析并绘制每条线路的 mapRoute（兼容字符串/对象/数组）
+        if (Array.isArray(this.lineInfoLists) && this.lineInfoLists.length > 0) {
+          this.lineInfoLists.forEach(item => {
+            try {
+              item.mapRoute = this.parseMapRoute(item.mapRoute);
+            } catch (e) {
+              item.mapRoute = [];
+              console.warn('parse mapRoute failed for line', item, e);
+            }
+          });
+          // 在地图上绘制所有线路
+          this.drawAllRoutes();
+        }
+      } catch (error) {
+        console.error('获取车辆信息：', error);
+        this.$message?.error('获取车辆信息：');
+      } finally {
+        this.loading = false;
+      }
+    },
+    /** 将不同格式的 mapRoute 规范为 [{lng, lat}, ...] 或 [[lng, lat], ...] */
+    parseMapRoute(raw) {
+      if (!raw) return [];
+      let parsed = raw;
+      if (typeof raw === 'string') {
+        try {
+          parsed = JSON.parse(raw);
+        } catch (e) {
+          // 可能是双重 stringify，尝试二次解析
+          try { parsed = JSON.parse(JSON.parse(raw)); } catch (e2) { parsed = raw; }
+        }
+      }
+      // 支持对象包装 { points: [...] } 或 { mapRoute: [...] }
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        if (Array.isArray(parsed.points)) return parsed.points;
+        if (Array.isArray(parsed.mapRoute)) return parsed.mapRoute;
+        // find first array-valued prop
+        for (const k of Object.keys(parsed)) {
+          if (Array.isArray(parsed[k])) return parsed[k];
+        }
+        return [];
+      }
+      // 如果是数组，返回原样
+      if (Array.isArray(parsed)) return parsed;
+      return [];
+    },
+
+    /** 清除已绘制的线路 polyline */
+    clearRoutes() {
+      try {
+        const BMapGL = window.BMapGL;
+        if (!this.map || !BMapGL) return;
+        if (Array.isArray(this.routes)) {
+          this.routes.forEach(r => {
+            try { this.map.removeOverlay(r); } catch (e) { /* ignore */ }
+          });
+        }
+        this.routes = [];
+      } catch (e) {
+        console.warn('clearRoutes failed', e);
+      }
+    },
+
+    /** 绘制所有线路（从 this.lineInfoLists） */
+    drawAllRoutes() {
+      if (!this.map || !Array.isArray(this.lineInfoLists)) return;
+      this.clearRoutes();
+      const BMapGL = window.BMapGL;
+      this.lineInfoLists.forEach((line, idx) => {
+        const route = line.mapRoute || [];
+        if (!route || !route.length) return;
+        // route may be array of [lng, lat] or objects {lng, lat} or {lon, lat}
+        const path = route.map(pt => {
+          if (Array.isArray(pt)) return new BMapGL.Point(pt[0], pt[1]);
+          if (pt && typeof pt === 'object') {
+            const lng = pt.lng ?? pt.lon ?? pt.longitude;
+            const lat = pt.lat ?? pt.latitude;
+            return new BMapGL.Point(lng, lat);
+          }
+          return null;
+        }).filter(p => p && !Number.isNaN(p.lng) && !Number.isNaN(p.lat));
+        if (path.length < 2) return;
+        // pick color from preset palette (cycle)
+        const palette = ['#00f0d0', '#ff8a5c', '#6ad0ff', '#ffd66a', '#9eff8f'];
+        const color = palette[idx % palette.length];
+        const polyline = new BMapGL.Polyline(path, {
+          strokeColor: color,
+          strokeWeight: 4,
+          strokeOpacity: 0.9,
+          strokeStyle: 'solid'
+        });
+        try {
+          this.map.addOverlay(polyline);
+          this.routes.push(polyline);
+        } catch (e) {
+          console.warn('add route polyline failed', e);
+        }
+      });
+    },
     /** 渲染自定义标记（修复图标不显示 + 匹配截图标签样式） */
     renderMarkers() {
       if (!this.map) return;
@@ -196,12 +364,12 @@ export default {
         // 1. 创建坐标点
         const markerPoint = new BMapGL.Point(point.coord[0], point.coord[1]);
         // 2. 获取对应状态图标路径
-        const iconPath = this.getIconByStatus(point.status);
+        const iconPath = point.icon;
 
         // ========== 修复：改用Icon类创建自定义图标（解决图片不显示） ==========
         const markerIcon = new BMapGL.Icon(iconPath, 
           new BMapGL.Size(44, 64), { // 图标大小
-            anchor: new BMapGL.Size(22, 32), // 锚点（图标底部中点对齐坐标）
+            anchor: new BMapGL.Size(22, 64), // 锚点（图标底部中点对齐坐标）
             imageSize: new BMapGL.Size(44, 64) // 图片渲染尺寸
           }
         );

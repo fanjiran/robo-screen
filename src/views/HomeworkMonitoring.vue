@@ -1,30 +1,9 @@
 <template>
   <div id="app">
-    <!-- 地球阶段 -->
-    <transition 
-      name="fullscreen-earth" 
-      mode="out-in"
-      @after-leave="onEarthAfterLeave"
-    >
-      <div 
-        v-if="stage === 'fullscreen-earth'" 
-        class="fullscreen-earth" 
-        key="earth-stage"
-      >
-        <Earth3D
-          ref="earthComponent"
-          class="fullscreen-earth-content"
-          @earth-loaded="onEarthLoaded"
-        />
-      </div>
-    </transition>
 
     <!-- 完整界面阶段 -->
-    <transition 
-      name="full-interface" 
-      mode="out-in"
-    >
-      <div v-if="stage === 'full-interface'" class="full-interface" key="interface-stage">
+   
+      <div  class="full-interface" key="interface-stage">
         <!-- 顶部区域 -->
         <header class="page-header">
           <div class="header-bg">
@@ -65,37 +44,21 @@
 
             <!-- 中间地图区 -->
             <section class="map-area">
-              <!-- <transition name="map-fade" mode="out-in">
-                <ProjectMap
-                  v-if="mapLoaded"
-                  :points="mapPoints"
-                  :center="[120.671106, 31.108961]"
-                  :zoom="19"
-                  ref="mapComponent"
-                  class="map-container"
-                  @marker-click="onMarkerClick"
-                />
-              </transition>
-              <div v-if="selectedMarker" class="marker-popup">
-                <h4>{{ selectedMarker.name }}</h4>
-                <p>状态：{{ selectedMarker.status }}</p>
-                <p>经纬度：{{ selectedMarker.coord.join(', ') }}</p>
-              </div> -->
+              <WorkContent @telemetry="handleTelemetry" />
             </section>
 
             <!-- 右侧统计区 -->
             <aside class="side-panel side-right panel-initial" :class="{ 'data-fade-in': dataFadeIn }">
-              <RightAside></RightAside>
+              <RightAside ref="rightAside" :telemetry="telemetryProp"></RightAside>
             </aside>
           </div>
         </main>
-
         <!-- 底部数据区 -->
         <footer class="page-footer panel-initial" :class="{ 'data-fade-in': dataFadeIn }">
           <WorkFooter></WorkFooter>
         </footer>
       </div>
-    </transition>
+
   </div>
 </template>
 
@@ -104,11 +67,11 @@ import ProjectMap from '@/components/homework/MapChart.vue';
 import WorkFooter from '@/components/homework/WorkFooter.vue';
 // import VideoPanel from '@/components/project/VideoPanel.vue';
 import RightAside from '@/components/homework/RightAside.vue';
-// import AlarmList from '@/components/AlarmList.vue'
+import WorkContent from '@/components/homework/WorkContent.vue'
 import TabNav from '@/components/Common/TabNav.vue'
 export default {
   name: 'BigScreen',
-  components: {TabNav,  ProjectMap,RightAside,WorkFooter },
+  components: {TabNav,  ProjectMap,RightAside,WorkFooter,WorkContent },
   data() {
     return {
       stage:'full-interface',
@@ -167,6 +130,10 @@ export default {
         { deviceId: 'QX102-7', content: '简短描述告警信息', time: '25-12-13 00:12:03' },
         { deviceId: 'QX102-7', content: '简短描述告警信息', time: '25-12-13 00:12:03' }
       ]
+    ,
+      pendingTelemetry: null,
+      telemetryRetryCount: 0,
+      lastTelemetry: null
     };
   },
   mounted() {
@@ -178,6 +145,13 @@ export default {
     document.addEventListener('webkitfullscreenchange', this.handleFullscreenChange);
     document.addEventListener('mozfullscreenchange', this.handleFullscreenChange);
     document.addEventListener('MSFullscreenChange', this.handleFullscreenChange);
+    
+    // If panel already visible, initialize RightAside; otherwise the watcher will handle it
+    this.$nextTick(() => {
+      if (this.dataFadeIn) {
+        this.initRightAside();
+      }
+    });
   },
   beforeUnmount() {
     // 移除全屏监听事件，避免内存泄漏
@@ -186,6 +160,7 @@ export default {
     document.removeEventListener('mozfullscreenchange', this.handleFullscreenChange);
     document.removeEventListener('MSFullscreenChange', this.handleFullscreenChange);
   },
+ 
   methods: {
     createStars() {
       const container = this.$refs.starsContainer;
@@ -269,6 +244,78 @@ export default {
         document.mozFullScreenElement ||
         document.msFullscreenElement
       );
+    }
+    ,
+    // 父组件接收 WorkContent 的遥测数据并转发给 RightAside
+    handleTelemetry(payload) {
+      try {
+        console.debug('HomeworkMonitoring.handleTelemetry payload:', payload)
+        const right = this.$refs.rightAside
+        // 同步保存到 lastTelemetry 供 prop 下发（确保子组件在任意时序下都能收到最新数据）
+        this.lastTelemetry = payload
+        if (!right || typeof right.updateValues !== 'function') {
+          // 保存待处理数据，稍后重试（避免时序问题）
+          this.pendingTelemetry = payload
+          if (!this._telemetryRetryTimer) {
+            this.telemetryRetryCount = 0
+            this._telemetryRetryTimer = setInterval(() => {
+              this.telemetryRetryCount++
+              const r = this.$refs.rightAside
+              if (r && typeof r.updateValues === 'function') {
+                r.updateValues({
+                  speed: this.pendingTelemetry.speed,
+                  mileage: this.pendingTelemetry.accumulatedMileage,
+                  power: this.pendingTelemetry.power,
+                  water: this.pendingTelemetry.vehicleWater
+                })
+                this.pendingTelemetry = null
+                clearInterval(this._telemetryRetryTimer)
+                this._telemetryRetryTimer = null
+              } else if (this.telemetryRetryCount > 10) {
+                console.warn('遥测数据转发超时，放弃重试')
+                clearInterval(this._telemetryRetryTimer)
+                this._telemetryRetryTimer = null
+              }
+            }, 300)
+          }
+          return
+        }
+        right.updateValues({
+          speed: payload.speed,
+          mileage: payload.accumulatedMileage,
+          power: payload.power,
+          water: payload.vehicleWater
+        })
+      } catch (e) {
+        console.warn('处理遥测数据失败：', e)
+      }
+    }
+    ,
+    initRightAside() {
+      try {
+        const r = this.$refs.rightAside
+        if (r && typeof r.initGauges === 'function') {
+          r.initGauges()
+        }
+      } catch (e) {
+        console.warn('初始化 RightAside 失败：', e)
+      }
+    }
+  }
+  ,
+  watch: {
+    dataFadeIn(newVal) {
+      if (newVal) {
+        setTimeout(() => {
+          this.initRightAside()
+        }, 300)
+      }
+    }
+  }
+  ,
+  computed: {
+    telemetryProp() {
+      return this.lastTelemetry || null
     }
   }
 };
@@ -409,6 +456,8 @@ body{
   align-items: center;
   justify-content: center;
   position: relative;
+  overflow: hidden;
+  border-radius: 10px;
 }
 .map-container {
   width: 100%;

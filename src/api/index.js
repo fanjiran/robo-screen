@@ -4,6 +4,8 @@
  */
 
 import request from '@/utils/request'
+import { loginRequest, refreshToken as refreshTokenService } from '@/services/authService'
+
 export function deviceList(data) {
     return request({
       url: '/system/device/list',
@@ -11,7 +13,7 @@ export function deviceList(data) {
       data: data
     })
   }
-  export function getCodeImg() {
+export function getCodeImg() {
   return request({
     url: '/code',
     headers: {
@@ -21,7 +23,29 @@ export function deviceList(data) {
     timeout: 20000
   })
 }
+// 登录方法（代理到 services/authService.loginRequest）
+export function login(username, password) {
+  return loginRequest(username, password)
+}
 
+// 默认登录方法（用户名: admin, 密码: admin123）
+export function defaultLogin() {
+  return login('admin', 'admin123')
+}
+
+// 查询车辆信息列表
+export function listInfo(query) {
+  return request({
+    url: '/system/info/list',
+    method: 'get',
+    params: query
+  })
+}
+
+// 刷新token方法
+export function refreshToken() {
+  return refreshTokenService()
+}
 // /**
 //  * 示例：获取大屏数据
 //  * @param {Object} params 查询参数

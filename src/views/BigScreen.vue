@@ -1,9 +1,8 @@
 <template>
   <div id="app">
-    <!-- 地球阶段 -->
+    <!-- 视频启动阶段（替代原有地球阶段） -->
     <transition 
       name="fullscreen-earth" 
-      mode="out-in"
       @after-leave="onEarthAfterLeave"
     >
       <div 
@@ -11,47 +10,46 @@
         class="fullscreen-earth" 
         key="earth-stage"
       >
-        <Earth3D
-          ref="earthComponent"
-          class="fullscreen-earth-content"
-          @earth-loaded="onEarthLoaded"
-        />
+        <video-player 
+          class="vjs-custom-skin"
+          ref="videoPlayer"
+          :options="playerOptions"
+          @play="onPlayerPlay"
+          @pause="onPlayerPause"
+          @ended="onVideoEnded"
+        ></video-player>
       </div>
     </transition>
 
-    <!-- 完整界面阶段 -->
+    <!-- 完整界面阶段（移除earth.jpg和遮罩层） -->
     <transition 
       name="full-interface" 
-      mode="out-in"
+      @after-enter="onFullInterfaceEntered"
     >
       <div v-if="stage === 'full-interface'" class="full-interface" key="interface-stage">
-       
-
         <!-- 顶部区域 -->
-        <header class="page-header">
+        <header class="page-header panel-initial" :class="{ 'data-fade-in': showHeader }">
           <div class="header-bg">
             鸿鹄智览 · 觅净未来
-             <tab-nav></tab-nav>
+            <tab-nav></tab-nav>
           </div>
-          <!-- <h1 class="title glow-text">鸿图智览·觅净未来</h1> -->
           <div class="header-right">
             <div class="fullscreen-btn" @click="toggleFullscreen">
               {{ isFullscreen ? '退出全屏' : '全屏' }}
             </div>
             <div class="time-info">{{ currentTime }}</div>
           </div>
-          
         </header>
 
         <!-- 中间主体 -->
         <main class="page-main">
           <div class="main-layout">
-            <!-- 左侧统计区：移除内联样式，改用CSS类控制初始状态 -->
-            <aside class="side-panel side-left panel-initial" :class="{ 'data-fade-in': dataFadeIn }">
-              <LeftAside />
+            <!-- 左侧统计区 -->
+            <aside class="side-panel side-left panel-initial" :class="{ 'data-fade-in': leftFadeIn }">
+              <LeftAside :deviceStatisticsData = 'deviceStatisticsData' />
             </aside>
 
-            <!-- 中间地图区：使用transition控制动画 -->
+            <!-- 中间地图区（直接显示，无需等待earth.jpg淡出） -->
             <section class="map-area">
               <transition name="map-fade" mode="out-in">
                 <MapChart
@@ -59,22 +57,23 @@
                   :focus-region="'china'"
                   :markers="mapPoints"
                   ref="mapComponent"
+                  :play-sequence="playSequenceFlag"
+                  @sequence-started="onSequenceStarted"
+                  @sequence-ended="onSequenceEnded"
                   class="map-container"
                 />
               </transition>
             </section>
 
-            <!-- 右侧统计区：移除内联样式 -->
-            <aside class="side-panel side-right panel-initial" :class="{ 'data-fade-in': dataFadeIn }">
-              <!-- <StatisticCard title="服务客户" :stats="serviceStats" type="list" />
-              <StatisticCard title="当日作业量" :stats="workStats" type="work" /> -->
-              <RightAside></RightAside>
+            <!-- 右侧统计区 -->
+            <aside class="side-panel side-right panel-initial" :class="{ 'data-fade-in': rightFadeIn }">
+              <RightAside :serviceSummaryData = 'serviceSummaryData'></RightAside>
             </aside>
           </div>
         </main>
 
-        <!-- 底部数据区：移除内联样式 -->
-        <footer class="page-footer panel-initial" :class="{ 'data-fade-in': dataFadeIn }">
+        <!-- 底部数据区 -->
+        <footer class="page-footer panel-initial" :class="{ 'data-fade-in': footerFadeIn }">
           <div class="footer-layout">
             <VideoPanel title="场站（重点场站）" :videos="stationVideos" />
             <VideoPanel title="作业监控" :videos="monitorVideos" />
@@ -88,53 +87,63 @@
 </template>
 
 <script>
-// import Earth3D from '@/components/Earth3D.vue';
+// import Earth3D from '@/components/Earth3D.vue'; // 移除：不再需要地球组件
 import MapChart from '@/components/MapChart.vue';
 import AlarmList from '@/components/AlarmList.vue';
 import VideoPanel from '@/components/VideoPanel.vue';
 import LeftAside from '@/components/LeftAside.vue';
 import RightAside from '@/components/RightAside.vue'
 import TabNav from '@/components/Common/TabNav.vue'
+import { listInfo } from '@/api/index'
+import { deviceStatistics,vehicleDistribution,serviceSummary } from '@/api/work/plan'
 export default {
   name: 'BigScreen',
   components: { TabNav, MapChart, AlarmList, VideoPanel, LeftAside,RightAside },
-  // Earth3D
   data() {
     return {
-      // stage: 'fullscreen-earth',
-      stage:'full-interface',
-      mapLoaded: true,
-      dataFadeIn: true,
-      earthLoadedFlag: true,
+      stage: 'fullscreen-earth',
+      mapLoaded: false,
+      // 移除：earth.jpg和遮罩层相关变量
+      // showMask: false,
+      // maskDuration: 1800,
+      // showEarthImage: false,
+      // earthImageDuration: 2800,
+      showHeader: false,
+      leftFadeIn: false,
+      rightFadeIn: false,
+      footerFadeIn: false,
+      earthLoadedFlag: false, // 保留但不再使用，或可直接删除
+      playSequenceFlag: false,
       currentTime: '',
       isFullscreen: false,
-      // 数据部分 - 根据设计图更新
+      playerOptions:{
+        // 视频源（支持数组，多清晰度）
+        sources: [{
+          src: '/kaichang.mp4',
+          type: 'video/mp4' // 视频格式
+        }],
+        // 控制栏配置
+        controls: false, // 隐藏控制栏，符合启动页场景
+        autoplay: true, // 自动播放
+        muted: true, // 静音提高自动播放通过率
+        preload: 'auto', // 预加载策略
+        fluid: true, // 自适应容器宽度
+        loop: false, // 关键：禁止视频循环播放，确保能触发ended事件
+        bigPlayButton: false,
+      },
       coreStats: [
         { label: '当前在线', value: '10,000', unit: '辆' },
         { label: '累计接入设备数', value: '11000' },
         { label: '当前离线', value: '1000', unit: '辆' }
       ],
-      deviceStats: [
-        { icon: '🚗', label: '人工驾驶车', value: '1000辆' },
-        { icon: '🤖', label: '机器人数量', value: '3000辆' },
-        { icon: '🚜', label: '无人车数量', value: '800辆' },
-        { icon: '👷', label: '环卫工人', value: '8000' }
-      ],
+      deviceStatisticsData:{},
       facilityStats: [
         { icon: '🚰', label: '加水桩', value: '1000' },
         { icon: '🔋', label: '充电桩', value: '1000' },
         { icon: '🗑️', label: '垃圾箱', value: '1000' }
       ],
-      serviceStats: [
-        { icon: '🏢', label: '客户数量', value: '999000000㎡' },
-        { icon: '📊', label: '行驶累计里程', value: '1000000 Km' },
-        { icon: '🚗', label: '无人驾驶占比', value: '40%' },
-        { icon: '📈', label: '无人驾驶累计里程', value: '400000 Km' }
-      ],
-      workStats: [
-        { label: '计划作业量', value: '800000' },
-        { label: '已完成作业量', value: '400000' }
-      ],
+      serviceSummaryData:{},
+      vehicleDistribution:{},
       stationVideos: [
         { src: 'https://placehold.co/150x80?text=充电加水桩', name: '充电加水桩视频' },
         { src: 'https://placehold.co/150x80?text=泊车位', name: '泊车位视频' }
@@ -145,7 +154,6 @@ export default {
       workVideos: [
         { src: 'https://placehold.co/200x100?text=环卫车', name: '环卫车作业' }
       ],
-      // 地图标注点：江苏 / 河北（可在运行时更新）
       mapPoints: [
         { name: '江苏', coord: [118.78, 32.04], value: 5236, symbolSize: [148, 80], labelInIconPos: [55, 14] },
         { name: '河北', coord: [114.48, 38.03], value: 2236, symbolSize: [148, 80], labelInIconPos: [55, 14] }
@@ -163,16 +171,44 @@ export default {
     setInterval(() => this.updateTime(), 1000);
     this.handleFullscreenChange = this.handleFullscreenChange.bind(this);
     document.addEventListener('fullscreenchange', this.handleFullscreenChange);
-    
-    // 兜底方案
-    // setTimeout(() => {
-    //   if (!this.earthLoadedFlag) {
-    //     console.warn('⚠️ Earth3D事件未触发，执行兜底逻辑');
-    //     this.onEarthLoaded();
-    //   }
-    // }, 8000);
+    this.getList()
+    this.getDeviceStatistics()
+    this.getServiceSummary()
+    this.getVehicleDistribution()
   },
   methods: {
+    /** 查询车辆信息列表 */
+    getList() {
+      this.loading = true;
+      listInfo(this.queryParams).then(response => {
+        this.infoList = response.rows;
+        this.total = response.total;
+        this.loading = false;
+        this.deviceLists = response.rows;
+      });
+    },
+    // 左侧区域
+    getDeviceStatistics() {
+      this.loading = true;
+      deviceStatistics().then(response => {
+        this.deviceStatisticsData = response.data;
+        this.loading = false;
+      });
+    },
+    getVehicleDistribution() {
+      this.loading = true;
+      vehicleDistribution().then(response => {
+        this.vehicleDistributionData = response.data;
+        this.loading = false;
+      });
+    },
+    getServiceSummary() {
+      this.loading = true;
+      serviceSummary().then(response => {
+        this.serviceSummaryData = response.data;
+        this.loading = false;
+      });
+    },
     createStars() {
       const container = this.$refs.starsContainer;
       if (!container) return;
@@ -201,40 +237,59 @@ export default {
       const seconds = String(now.getSeconds()).padStart(2, '0');
       this.currentTime = `${year}-${month}-${day} ${weekday} ${hours}:${minutes}:${seconds}`;
     },
-    // onEarthLoaded() {
-    //   console.log('✅ 地球加载完成，开始计时5秒');
-    //   this.earthLoadedFlag = true;
+    onPlayerPlay() {
+      console.log('视频开始播放')
+    },
+    // 暂停事件
+    onPlayerPause() {
+      console.log('视频暂停')
+    },
+    // 核心修改：视频播放结束后直接触发数据面板淡入（移除earth.jpg和遮罩层逻辑）
+    onVideoEnded() {
+      console.log('✅ 视频播放结束，开始触发数据面板淡入流程');
       
-    //   this.$nextTick(() => {
-    //     setTimeout(() => {
-    //       console.log('🔄 5秒计时结束，触发地球淡出');
-    //       this.stage = 'full-interface';
-    //     }, 5000);
-    //   });
-    // },
-    // 关键修复：简化触发逻辑，强制同步更新
-    onEarthAfterLeave() {
-      console.log('🌍 地球已完全淡出，触发地图和数据动画');
-      this.createStars();
-
-      // 强制DOM更新后，立即触发动画（取消分步延迟，避免遗漏）
       this.$nextTick(() => {
-        console.log('🔄 开始设置动画状态...');
+        // 1. 切换到完整界面阶段
+        this.stage = 'full-interface';
+        // 2. 直接加载地图（无需等待过渡层）
         this.mapLoaded = true;
-        this.dataFadeIn = true;
-        // 调试日志：确认状态已更新
-        console.log('📌 mapLoaded:', this.mapLoaded, 'dataFadeIn:', this.dataFadeIn);
 
-        // 添加额外延迟确保DOM更新完成
+        // 3. 延迟启动数据面板淡入（保证界面切换流畅，可调整延迟时间）
+        const interfaceDelay = 300; // 界面切换缓冲时间，可自定义
         setTimeout(() => {
-          console.log('✅ 动画状态设置完成，检查DOM状态');
-        }, 100);
+          // 逐次显示界面元素（数据淡入），保留原有层次感
+          this.showHeader = true;
+          setTimeout(() => { this.leftFadeIn = true; }, 200);
+          setTimeout(() => { this.rightFadeIn = true; }, 400);
+          setTimeout(() => { this.footerFadeIn = true; }, 600);
+
+          // 地图淡入完成后启动省份逐个点亮动画
+          const mapFadeDuration = 1500; // 与 .map-fade-enter-active 保持一致
+          setTimeout(() => {
+            this.playSequenceFlag = true;
+          }, mapFadeDuration + 120); // 小缓冲
+        }, interfaceDelay);
       });
     },
-    // 新增：切换全屏/退出全屏（兼容所有浏览器）
+    // 保留：视频容器淡出后的回调
+    onEarthAfterLeave() {
+      console.log('🎬 视频容器已完全淡出');
+      this.createStars();
+    },
+    onFullInterfaceEntered() {
+      console.log('🖥️ 完整界面已进入');
+    },
+    onSequenceStarted() {
+      console.log('🔔 省份序列点亮已开始');
+    },
+    onSequenceEnded() {
+      console.log('🔔 省份序列点亮已结束');
+      // 可选：重置 play flag，以支持未来再次触发
+      this.playSequenceFlag = false;
+    },
+    // 切换全屏/退出全屏
     toggleFullscreen() {
       if (this.isFullscreen) {
-        // 退出全屏
         if (document.exitFullscreen) {
           document.exitFullscreen();
         } else if (document.webkitExitFullscreen) {
@@ -245,7 +300,6 @@ export default {
           document.msExitFullscreen();
         }
       } else {
-        // 进入全屏（针对#app容器）
         const app = document.getElementById('app');
         if (app.requestFullscreen) {
           app.requestFullscreen();
@@ -258,17 +312,16 @@ export default {
         }
       }
     },
-    // 新增：监听全屏状态变化，更新isFullscreen
+    // 监听全屏状态变化
     handleFullscreenChange() {
       this.checkFullscreenStatus();
     },
-    // 新增：独立的状态检查方法（统一逻辑，方便兜底）
+    // 检查全屏状态
     checkFullscreenStatus() {
       const fullscreenEl = document.fullscreenElement || 
                           document.webkitFullscreenElement || 
                           document.mozFullScreenElement || 
                           document.msFullscreenElement;
-      // 只有#app全屏才算有效全屏
       this.isFullscreen = !!fullscreenEl && fullscreenEl.id === 'app';
     }
   }
@@ -286,7 +339,7 @@ export default {
   color: #fff;
   font-family: "微软雅黑", sans-serif;
   position: relative;
-  height: 100vh; /* 新增：确保容器占满视口高度，全屏时无黑边 */
+  height: 100vh;
 }
 body{
   margin: 0;
@@ -318,11 +371,6 @@ body{
   font-weight: bold;
   font-family: Alimama ShuHeiTi;
 }
-.title {
-  font-size: 48px;
-  margin: 0;
-  font-weight: bold;
-}
 .header-right {
   position: absolute;
   display: flex;
@@ -330,7 +378,6 @@ body{
   gap: 20px;
   right: 35px;
 }
-/* 新增：全屏按钮样式（贴合科技风） */
 .fullscreen-btn {
   font-family: Microsoft YaHei;
   font-weight: 400;
@@ -349,11 +396,6 @@ body{
 }
 .fullscreen-btn:active {
   background: rgba(0, 255, 224, 0.2);
-}
-.percentage {
-  font-size: 24px;
-  color: #00FFE0;
-  font-weight: bold;
 }
 .time-info {
   font-family: Microsoft YaHei;
@@ -384,7 +426,6 @@ body{
 .main-layout {
   display: flex;
   height: 100%;
-  //gap: 19px;
 }
 .side-panel {
   width: 500px;
@@ -393,9 +434,6 @@ body{
   flex-direction: column;
   gap: 11px;
   overflow-y: auto;
-  // padding-right: 10px;
-  // scrollbar-width: thin;
-  // scrollbar-color: #00FFE0 transparent;
   background: url('@/assets/images/side.png') no-repeat center center;
   background-size: 100% 100%;
 }
@@ -411,6 +449,8 @@ body{
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+  border-radius: 10px;
 }
 .map-container {
   width: 100%;
@@ -423,20 +463,17 @@ body{
   height: 278px;
   z-index: 10;
   position: relative;
-  padding: 0 19px 54px 30px;
+  padding: 0 30px 54px 30px;
   box-sizing: border-box;
   overflow: hidden;
 }
 .footer-layout {
   display: grid;
-  /* 四列固定宽度，贴合设计：每列 500px */
-  /* 左/右列保持 500px，中间两列为 400px */
   grid-template-columns: 500px 400px 400px 500px;
   gap: 19px;
   height: 100%;
   justify-content: space-between;
 }
-
 
 .star {
   position: absolute;
@@ -450,7 +487,7 @@ body{
   50% { opacity: 1; }
 }
 
-/* 地球过渡动画（不变） */
+/* 视频容器过渡动画（复用原有样式，注释更新） */
 .fullscreen-earth {
   position: fixed;
   top: 0; left: 0;
@@ -468,70 +505,105 @@ body{
   height: 100%;
 }
 .fullscreen-earth-leave-active {
-  transition: opacity 2s ease-out !important;
+//   transition: opacity 1s ease-out !important;
   opacity: 1 !important;
 }
 .fullscreen-earth-leave-to {
   opacity: 0 !important;
 }
 
-/* 完整界面淡入（不变） */
+/* 完整界面淡入（优化流畅度） */
 .full-interface {
- 
   transform: translateZ(0);
   backface-visibility: hidden;
 }
 .full-interface-enter-active {
-  transition: opacity 2s ease-in !important;
-  opacity: 0 !important;
+  transition: opacity 0.5s ease-in;
+}
+.full-interface-enter-from {
+  opacity: 0;
 }
 .full-interface-enter-to {
-  opacity: 1 !important;
+  opacity: 1;
 }
 
-/* 关键修复：初始状态用CSS类控制 */
+/* 初始状态控制 */
 .panel-initial {
   opacity: 0;
   transform: translateY(30px);
 }
 
-/* 地图淡入动画（修复：添加完整的transition状态） */
+/* 地图淡入动画（保留，确保地图平滑显示） */
 .map-fade-enter-active {
   transition: opacity 1.5s ease-out, transform 1.5s ease-out !important;
 }
 .map-fade-enter-from {
   opacity: 0 !important;
-  transform: scale(0.95) !important;
+  transform: scale(0.98) !important;
 }
 .map-fade-enter-to {
   opacity: 1 !important;
   transform: scale(1) !important;
 }
 
-/* 数据淡入动画（修复：确保正确触发） */
+/* 移除：earth.jpg和过渡遮罩层相关样式 */
+/* .transition-mask { ... } */
+/* .earth-image-overlay { ... } */
+
+/* video-player 样式：确保视频全屏铺满容器 */
+.fullscreen-earth .vjs-custom-skin {
+  width: 100%;
+  height: 100vh;
+}
+
+/* 数据淡入动画（保留原有层次感，优化流畅度） */
+.panel-initial {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 1200ms cubic-bezier(.16,.84,.24,1), transform 1200ms cubic-bezier(.16,.84,.24,1);
+  will-change: opacity, transform;
+}
 .data-fade-in {
-  animation: dataFadeIn 1.5s ease-out forwards;
   opacity: 1 !important;
   transform: translateY(0) !important;
 }
-/* 保留分步延迟，增强层次感 */
-.side-left.data-fade-in { animation-delay: 0.2s; }
-.side-right.data-fade-in { animation-delay: 0.4s; }
-.page-footer.data-fade-in { animation-delay: 0.6s; }
+.page-header.panel-initial {
+  opacity: 0;
+  transform: translateY(-12px);
+  transition: opacity 1200ms cubic-bezier(.16,.84,.24,1), transform 1200ms cubic-bezier(.16,.84,.24,1);
+  will-change: opacity, transform;
+}
+.page-header.data-fade-in {
+  opacity: 1 !important;
+  transform: translateY(0) !important;
+}
+.side-left.data-fade-in { transition-delay: 0.12s; }
+.side-right.data-fade-in { transition-delay: 0.24s; }
+.page-footer.data-fade-in { transition-delay: 0.36s; }
 
-/* 动画关键帧：完整的动画定义 */
-@keyframes dataFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* 左右面板更柔和的横向淡入 */
+.side-left.panel-initial {
+  opacity: 0;
+  transform: translateX(-12px);
+  transition: opacity 1200ms cubic-bezier(.16,.84,.24,1), transform 1200ms cubic-bezier(.16,.84,.24,1);
+  will-change: opacity, transform;
+}
+.side-left.data-fade-in {
+  opacity: 1 !important;
+  transform: translateX(0) !important;
+}
+.side-right.panel-initial {
+  opacity: 0;
+  transform: translateX(12px);
+  transition: opacity 1200ms cubic-bezier(.16,.84,.24,1), transform 1200ms cubic-bezier(.16,.84,.24,1);
+  will-change: opacity, transform;
+}
+.side-right.data-fade-in {
+  opacity: 1 !important;
+  transform: translateX(0) !important;
 }
 
-/* 响应式适配 - 基于rem自适应 */
+/* 响应式适配 */
 @media (max-width: 1600px) {
   .page-header { padding: 0 29px; }
 }
@@ -550,19 +622,13 @@ body{
 }
 @media (max-width: 768px) {
   .page-header { padding: 0 10px; }
-  .page-main { padding: 5px 10px; }
+  .page-main { padding: 0 10px; }
   .footer-layout { grid-template-columns: repeat(2, 1fr); gap: 10px; }
 }
-/* 新增：全屏状态下的样式优化（可选） */
-:fullscreen #app {
-  background-size: cover;
-}
-:-webkit-full-screen #app {
-  background-size: cover;
-}
-:-moz-full-screen #app {
-  background-size: cover;
-}
+/* 全屏状态样式 */
+:fullscreen #app,
+:-webkit-full-screen #app,
+:-moz-full-screen #app,
 :-ms-fullscreen #app {
   background-size: cover;
 }
