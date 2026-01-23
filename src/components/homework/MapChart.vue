@@ -1077,6 +1077,7 @@ getIconByStatus(status) {
 .project-map {
   width: 430px;
   height: 490px;
+  border-radius: 20px;
   /* min-height: 480px; */
   background: #052F29;
   position: relative;
