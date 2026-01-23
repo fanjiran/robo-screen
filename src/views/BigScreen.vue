@@ -75,7 +75,7 @@
         <!-- 底部数据区 -->
         <footer class="page-footer panel-initial" :class="{ 'data-fade-in': footerFadeIn }">
           <div class="footer-layout">
-            <VideoPanel title="场站（重点场站）" :videos="stationVideos" />
+            <VideoPanel title="园区场站" :videos="stationVideos" />
             <VideoPanel title="作业监控" :videos="monitorVideos" />
             <VideoPanel title="作业视频" :videos="workVideos" />
             <AlarmList title="告警信息" :alarmData="alarmList" />
@@ -94,7 +94,7 @@ import VideoPanel from '@/components/VideoPanel.vue';
 import LeftAside from '@/components/LeftAside.vue';
 import RightAside from '@/components/RightAside.vue'
 import TabNav from '@/components/Common/TabNav.vue'
-import { listInfo } from '@/api/index'
+// import { listInfo } from '@/api/index'
 import { deviceStatistics,vehicleDistribution,serviceSummary } from '@/api/work/plan'
 export default {
   name: 'BigScreen',
@@ -171,22 +171,22 @@ export default {
     setInterval(() => this.updateTime(), 1000);
     this.handleFullscreenChange = this.handleFullscreenChange.bind(this);
     document.addEventListener('fullscreenchange', this.handleFullscreenChange);
-    this.getList()
+    // this.getList()
     this.getDeviceStatistics()
     this.getServiceSummary()
     this.getVehicleDistribution()
   },
   methods: {
     /** 查询车辆信息列表 */
-    getList() {
-      this.loading = true;
-      listInfo(this.queryParams).then(response => {
-        this.infoList = response.rows;
-        this.total = response.total;
-        this.loading = false;
-        this.deviceLists = response.rows;
-      });
-    },
+    // getList() {
+    //   this.loading = true;
+    //   listInfo(this.queryParams).then(response => {
+    //     this.infoList = response.rows;
+    //     this.total = response.total;
+    //     this.loading = false;
+    //     this.deviceLists = response.rows;
+    //   });
+    // },
     // 左侧区域
     getDeviceStatistics() {
       this.loading = true;

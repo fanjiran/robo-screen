@@ -100,7 +100,7 @@ export function taskPercentage(vehicleId,lineId,jsWorkInstructionsId) {
 // 通过线路id 获取当前在这个线路上跑的车辆信息/api/v1/vehicle/list/by/project
 export function projectVehicleList(id) {
   return request({
-    url: '/statistics//api/v1/vehicle/list/by/project?projectId='+id,
+    url: '/statistics/api/v1/vehicle/list/by/project?projectId='+id,
     method: 'GET'
   })
 }
@@ -112,16 +112,41 @@ export function distribution() {
   })
 }
 // 
-export function projectDevices(level) {
+export function projectDevices(query) {
   return request({
-    url: '/system/camera/project/devices?tbProjectId='+level,
-    method: 'GET'
+    url: '/system/camera/project/devices',
+    method: 'GET',
+    params: query
+  })
+}
+// 根据车辆id获取摄像头/camera/vehicle/devices
+export function vehicleDevices(query) {
+  return request({
+    url: '/system/camera/vehicle/devices',
+    method: 'GET',
+    params: query
   })
 }
 // 告警信息
 export function alarmDetailList(data) {
   return request({
     url: '/alarm/alarmDetail/list',
+    method: 'GET',
+    params: data
+  })
+}
+// 根据车辆id获取线路id/api/v1/vehicle/working/info
+export function workingInfo(data) {
+  return request({
+    url: '/statistics/api/v1/vehicle/working/info',
+    method: 'GET',
+    params: data
+  })
+}
+// 根据车辆获取车辆状态等信息
+export function vehicleInfoByid(data) {
+  return request({
+    url: '/statistics/api/v1/vehicle/working/info/by/id',
     method: 'GET',
     params: data
   })

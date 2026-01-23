@@ -104,7 +104,7 @@ import VideoPanel from '@/components/VideoPanel.vue';
 import LeftAside from '@/components/LeftAside.vue';
 import RightAside from '@/components/RightAside.vue'
 import TabNav from '@/components/Common/TabNav.vue'
-import { listInfo } from '@/api/index'
+// import { listInfo } from '@/api/index'
 import { deviceStatistics,vehicleDistribution,serviceSummary } from '@/api/work/plan'
 export default {
   name: 'BigScreen',
@@ -186,15 +186,15 @@ export default {
   },
   methods: {
     /** 查询车辆信息列表 */
-    getList() {
-      this.loading = true;
-      listInfo(this.queryParams).then(response => {
-        this.infoList = response.rows;
-        this.total = response.total;
-        this.loading = false;
-        this.deviceLists = response.rows;
-      });
-    },
+    // getList() {
+    //   this.loading = true;
+    //   listInfo(this.queryParams).then(response => {
+    //     this.infoList = response.rows;
+    //     this.total = response.total;
+    //     this.loading = false;
+    //     this.deviceLists = response.rows;
+    //   });
+    // },
     // 左侧区域
     getDeviceStatistics() {
       this.loading = true;

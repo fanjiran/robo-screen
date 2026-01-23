@@ -1,10 +1,10 @@
 <template>
   <div class="dashboard-container">
     <div class="gauge-group">
-      <div class="gauge-item" ref="speedGauge" data-label="车速"></div>
-      <div class="gauge-item" ref="mileageGauge" data-label="里程"></div>
-      <div class="gauge-item" ref="powerGauge" data-label="电量"></div>
-      <div class="gauge-item" ref="waterGauge" data-label="水量"></div>
+      <div class="gauge-item" ref="speedGauge" data-label="车速（km/h）"></div>
+      <div class="gauge-item" ref="mileageGauge" data-label="里程(km)"></div>
+      <div class="gauge-item" ref="powerGauge" data-label="电量(%)"></div>
+      <div class="gauge-item" ref="waterGauge" data-label="水量(%)"></div>
     </div>
     <div class="progress-section">
       <div class="progress-label">作业任务及进度</div>
@@ -108,7 +108,7 @@ export default {
         }
         
         const gaugeConfigs = [
-          { ref: speedRef, name: '车速', value: this.values.speed, max: 100, axisColor: [[1, new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: '#18c2f5' }, { offset: 1, color: '#59e6ff' }])]], pointerColor: '#59e6ff', detailBg: 'radial-gradient(circle at 35% 30%, #59e6ff 0%, #18c2f5 35%, #0da3c8 70%)' },
+          { ref: speedRef, name: '车速（km/h）', value: this.values.speed, max: 20, axisColor: [[1, new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: '#18c2f5' }, { offset: 1, color: '#59e6ff' }])]], pointerColor: '#59e6ff', detailBg: 'radial-gradient(circle at 35% 30%, #59e6ff 0%, #18c2f5 35%, #0da3c8 70%)' },
           { ref: mileageRef, name: '里程', value: this.values.mileage, max: 500, axisColor: [[1, new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: '#36e282' }, { offset: 1, color: '#72f1b3' }])]], pointerColor: '#72f1b3', detailBg: 'radial-gradient(circle at 35% 30%, #72f1b3 0%, #36e282 35%, #1db46b 70%)' },
           { ref: powerRef, name: '电量', value: this.values.power, max: 100, axisColor: [[1, new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: '#4fb0ff' }, { offset: 1, color: '#6b6bff' }])]], pointerColor: '#9ad1ff', detailBg: 'radial-gradient(circle at 35% 30%, #9ad1ff 0%, #4fb0ff 35%, #6b6bff 70%)' },
           { ref: waterRef, name: '水量', value: this.values.water, max: 100, axisColor: [[1, new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: '#ffb64a' }, { offset: 1, color: '#fff4cc' }])]], pointerColor: '#fff4cc', detailBg: 'radial-gradient(circle at 35% 30%, #fff4cc 0%, #ffb64a 35%, #ffd86a 70%)' }
@@ -202,7 +202,7 @@ export default {
         endAngle: 0,
         min: 0,
         max: max,
-        splitNumber: 10,
+        splitNumber: 5,
         axisLine: {
           lineStyle: {
             width: 12,

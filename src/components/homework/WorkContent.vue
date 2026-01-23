@@ -29,12 +29,12 @@
                 <i class="el-icon-sort"></i>
               </button>
             </div>
-            <button @click="resetCamera" class="control-btn" title="重置视角">
+            <!-- <button @click="resetCamera" class="control-btn" title="重置视角">
               <i class="el-icon-aim"></i>
             </button>
             <button @click="toggleAutoRotate" class="control-btn" :class="{ active: autoRotate }" title="加载点云图">
               <i class="el-icon-refresh"></i>
-            </button>
+            </button> -->
             <!-- <button @click="toggleGrid" class="control-btn" :class="{ active: showGrid }" title="显示网格">
               <i class="el-icon-s-grid"></i>
             </button> -->
@@ -130,7 +130,7 @@
         // WebSocket状态
         websocketStatus: 'disconnected', // disconnected, connecting, connected, error
         websocket: null,
-        currentVehicleId:4,
+        currentVehicleId:3,
         isConnected: false,
         isConnecting: false,
         connectionState: 'disconnected', // disconnected, connecting, connected
@@ -784,7 +784,7 @@
       // 加载点云数据 - 修改为2D显示
       loadPointCloud() {
         const loader = new PCDLoader();
-        loader.load('/3dMoudel/industrial_area.pcd', (points) => {
+        loader.load('/3dMoudel/sample_map.pcd', (points) => {
           // 将3D点云转换为2D：固定Z轴为0
           const geometry = points.geometry;
           const positions = geometry.attributes.position.array;
@@ -1239,7 +1239,7 @@
           // 设置消息监听器
           this.setupMessageListeners()
           
-          this.$message.success(`车辆 ${this.currentVehicleId} 连接成功`)
+          // this.$message.success(`车辆 ${this.currentVehicleId} 连接成功`)
           
         } catch (error) {
           console.error('❌ 连接失败:', error)
@@ -1350,29 +1350,44 @@
       },
       
       updateWebsoketData(messageType, data) {
+        if (!data) {
+          console.warn('updateWebsoketData called with undefined data, ignoring');
+          return;
+        }
         if (!this.vehicleDatas[messageType]) {
           this.$set(this.vehicleDatas, messageType, {})
         }
-        
+
         this.$set(this.vehicleDatas[messageType], 'data', {
           ...data,
           receivedAt: Date.now(),
           formattedTime: new Date().toLocaleTimeString()
         });
-        
-        if(data.websocketType === 'VEHICLE_POSITIONING_INFORMATION'){
+
+        if (data.websocketType === 'VEHICLE_POSITIONING_INFORMATION') {
           this.updateVehicleData(data);
           // 广播车辆定位信息给其他组件（例如 MapChart）使用
           try {
+            // this.$eventBus?.$emit('vehicle-position', data);
+            // console.log('emit vehicle-position', data);
             this.$eventBus?.$emit('vehicle-position', data);
           } catch (e) {
             console.warn('EventBus emit failed', e);
           }
         }
-        
+        if (data.websocketType === 'VEHICLE_ACTION_INFORMATION') {
+          try {
+            console.log('emit vehicle-VEHICLE_ACTION', data);
+            this.$eventBus?.$emit('VEHICLE_ACTION', data);
+          } catch (e) {
+            console.warn('EventBus emit failed', e);
+          }
+        }
+
+
         // 更新ECharts数据
         this.updateEchartsData();
-        
+
         // 向父组件上报关键遥测数据（供 RightAside 渲染）
         try {
           const chassis = this.getChassisInfo();
@@ -1386,7 +1401,7 @@
             const payload = { speed, accumulatedMileage, vehicleWater,power }
             // console.log('上报遥测 telemetry:', payload)
             this.$emit('telemetry', payload)
-          
+
           }
         } catch (e) {
           // 不阻塞主流程
@@ -1523,8 +1538,9 @@
   
   <style scoped>
   .vehicle-monitor-container {
-    width: 100%;
-    height: 100%; 
+    width: 880px;
+    height: 538px; 
+    border-radius: 30px;
     background: linear-gradient(135deg, #052F29 0%, #022824 100%);
     color: #e6fff9;
     font-family: 'Helvetica Neue', Arial, sans-serif;
@@ -1532,8 +1548,7 @@
     display: flex;
     flex-direction: column;
     min-width: 320px;
-    padding-top: 84px; /* 为头部留出空间 */
-    margin-top: -84px; /* 向上偏移，让内容占据整个空间 */
+    
   }
   
   .main-content {
@@ -1625,8 +1640,8 @@
   }
   
   .control-btn {
-    width: 40px;
-    height: 40px;
+    width: 30px;
+    height: 30px;
     border: none;
     border-radius: 50%;
     background: rgba(0, 0, 0, 0.5);

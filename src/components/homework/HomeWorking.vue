@@ -29,12 +29,6 @@
               <i class="el-icon-sort"></i>
             </button>
           </div>
-          <button @click="resetCamera" class="control-btn" title="重置视角">
-            <i class="el-icon-aim"></i>
-          </button>
-          <button @click="toggleAutoRotate" class="control-btn" :class="{ active: autoRotate }" title="加载点云图">
-            <i class="el-icon-refresh"></i>
-          </button>
           <!-- <button @click="toggleGrid" class="control-btn" :class="{ active: showGrid }" title="显示网格">
             <i class="el-icon-s-grid"></i>
           </button> -->
@@ -1223,7 +1217,7 @@ export default {
         // 设置消息监听器
         this.setupMessageListeners()
         
-        this.$message.success(`车辆 ${this.currentVehicleId} 连接成功`)
+        // this.$message.success(`车辆 ${this.currentVehicleId} 连接成功`)
         
       } catch (error) {
         console.error('❌ 连接失败:', error)
@@ -1619,9 +1613,9 @@ export default {
 
 @media (max-width: 480px) {
   .control-btn {
-    width: 36px;
-    height: 36px;
-    font-size: 14px;
+    width: 20px;
+    height: 20px;
+    font-size: 10px;
   }
 }
 

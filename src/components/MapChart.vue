@@ -1,6 +1,6 @@
 <template>
   <div class="map-container">
-    <div class="map-bg"></div>
+     <div class="map-bg"></div>
     <div ref="mapContainer" class="map-chart"></div>
     <div ref="mapOverlay" class="map-overlay"></div>
   </div>
@@ -35,6 +35,7 @@ export default {
       resizeHandler: null,
       bgObserver: null,
       overlayEls: [],
+      iconEls: [],
       markers: [
         { name: '上海', coord: [121.4728205282334,  31.230843266675606], value: 5236, symbolSize: [148, 80], labelInIconPos: [55, 14] },
        
@@ -352,52 +353,117 @@ getBgRenderSize() {
     // 渲染所有点的入口（根据 sequenceMode 决定是逐个点亮还是一次性渲染）
     // - sequenceMode = true: 等待父组件触发序列动画 startMarkerSequence
     // - sequenceMode = false: 可以直接渲染 overlay 标牌或 scatter 点（一次性展示）
+    // renderMarkers() {
+    //   if (!this.chart) return;
+    //   // 使用 props.markers（优先）或示例数据
+    //   const pts = this.markers
+    //   // 临时修改
+    //   this.startMarkerSequence(pts)
+    //   // 如果需要顺序动画（逐个点亮省份并打点），仅在父组件允许（playSequence）时启动
+    //   if (this.sequenceMode) {
+    //     if (this.playSequence) {
+    //       // 防止重复启动
+    //       if (!this._sequenceRunning) this.startMarkerSequence(pts);
+    //     } else {
+    //       // 父组件未允许播放序列：确保地图上没有省份高亮或点位残留
+    //       try {
+    //         // 清除 echarts 上的 regions/series（防止初始一次性高亮）
+    //         this.chart.setOption({ geo: { regions: [] }, series: [] }, false);
+    //       } catch (e) { console.warn('clear chart regions/series failed', e); }
+    //       // 清除 DOM overlay 标牌
+    //       try {
+    //         const overlay = this.$refs.mapOverlay;
+    //         if (overlay) overlay.innerHTML = '';
+    //       } catch (e) { console.warn('clear overlay failed', e); }
+    //       this.overlayEls = [];
+    //     }
+    //     // 无论是否启动，都不要继续执行一次性渲染（避免提前高亮）
+    //     return;
+    //   }
+
+    //   // 渲染 markers 的行为已移至序列动画 startMarkerSequence 中控制（避免初始化时出现高亮）
+    //   // 如果不在序列模式下（sequenceMode === false），这里可以选择一次性渲染标牌/点位。
+    //   if (!this.sequenceMode) {
+    //     // 一次性渲染：只创建 overlay 标牌（不改变 geo.regions）
+    //     // this.renderOverlayMarkers();
+    //   } else {
+    //     // sequenceMode 下：不进行任何显示，等待父组件通过 playSequence 启动 startMarkerSequence
+    //     try {
+    //       // 清理可能遗留的 overlays
+    //       const overlay = this.$refs.mapOverlay;
+    //       if (overlay) overlay.innerHTML = '';
+    //       this.overlayEls = [];
+    //     } catch (e) {
+    //       console.warn('clear overlay in renderMarkers failed', e);
+    //     }
+    //   }
+    // },
     renderMarkers() {
-      if (!this.chart) return;
-      // 使用 props.markers（优先）或示例数据
-      const pts = this.markers
-      // 临时修改
-      this.startMarkerSequence(pts)
-      // 如果需要顺序动画（逐个点亮省份并打点），仅在父组件允许（playSequence）时启动
-      if (this.sequenceMode) {
-        if (this.playSequence) {
-          // 防止重复启动
-          if (!this._sequenceRunning) this.startMarkerSequence(pts);
-        } else {
-          // 父组件未允许播放序列：确保地图上没有省份高亮或点位残留
-          try {
-            // 清除 echarts 上的 regions/series（防止初始一次性高亮）
-            this.chart.setOption({ geo: { regions: [] }, series: [] }, false);
-          } catch (e) { console.warn('clear chart regions/series failed', e); }
-          // 清除 DOM overlay 标牌
-          try {
-            const overlay = this.$refs.mapOverlay;
-            if (overlay) overlay.innerHTML = '';
-          } catch (e) { console.warn('clear overlay failed', e); }
-          this.overlayEls = [];
-        }
-        // 无论是否启动，都不要继续执行一次性渲染（避免提前高亮）
-        return;
+  if (!this.map) return;
+  this.clearMarkers();
+
+  const BMapGL = window.BMapGL;
+
+  this.points.forEach(point => {
+    if (!point.coord || point.coord.length !== 2) return;
+
+    const markerPoint = new BMapGL.Point(point.coord[0], point.coord[1]);
+
+    /* ---------- 关键：自定义 DOM 覆盖物 ---------- */
+    function FloatOverlay(point, icon, label) {
+      this._point = point;
+      this._icon = icon;
+      this._label = label;
+    }
+    FloatOverlay.prototype = new BMapGL.Overlay();
+    FloatOverlay.prototype.initialize = function (map) {
+      this._map = map;
+      const wrap = document.createElement('div');
+      wrap.className = 'float-wrap';
+
+      const img = document.createElement('img');
+      img.src = this._icon;
+      img.className = 'float-icon';
+      wrap.appendChild(img);
+
+      if (this._label) {
+        const lbl = document.createElement('div');
+        lbl.className = 'float-label';
+        lbl.innerText = this._label;
+        wrap.appendChild(lbl);
       }
 
-      // 渲染 markers 的行为已移至序列动画 startMarkerSequence 中控制（避免初始化时出现高亮）
-      // 如果不在序列模式下（sequenceMode === false），这里可以选择一次性渲染标牌/点位。
-      if (!this.sequenceMode) {
-        // 一次性渲染：只创建 overlay 标牌（不改变 geo.regions）
-        // this.renderOverlayMarkers();
-      } else {
-        // sequenceMode 下：不进行任何显示，等待父组件通过 playSequence 启动 startMarkerSequence
-        try {
-          // 清理可能遗留的 overlays
-          const overlay = this.$refs.mapOverlay;
-          if (overlay) overlay.innerHTML = '';
-          this.overlayEls = [];
-        } catch (e) {
-          console.warn('clear overlay in renderMarkers failed', e);
-        }
-      }
-    }
-,
+      // inline animation style because component styles are scoped and won't apply to elements
+      // appended directly to the map panes.
+      try {
+        wrap.style.animation = 'float 2s ease-in-out infinite';
+      } catch (e) { /* ignore */ }
+
+      /* 点击事件 */
+      wrap.style.cursor = 'pointer';
+      wrap.addEventListener('click', () => {
+        this._map.dispatchEvent('marker-click', point); // 保持原事件名
+      });
+
+      this._dom = wrap;
+      map.getPanes().markerPane.appendChild(wrap);
+      return wrap;
+    };
+    FloatOverlay.prototype.draw = function () {
+      const pixel = this._map.pointToPixel(this._point);
+      this._dom.style.left = pixel.x + 'px';
+      this._dom.style.top  = pixel.y + 'px';
+    };
+
+    const overlay = new FloatOverlay(
+      markerPoint,
+      point.icon,
+      point.label || ''
+    );
+    this.map.addOverlay(overlay);
+    this.markers.push(overlay);   // 后续 clearMarkers 统一清理
+  });
+},
     // DOM overlay functions for pixel-accurate labels
     // 说明：overlay（DOM）用于在 ECharts canvas 之上放置可自定义样式的标签，
     // 这些标签通过 updateOverlayPositions() 与地图坐标对齐（底部中心对齐）。
@@ -407,6 +473,7 @@ getBgRenderSize() {
       // clear existing
       overlay.innerHTML = '';
       this.overlayEls = [];
+      this.iconEls = [];
 
       const pts = this.markers
 
@@ -418,20 +485,40 @@ getBgRenderSize() {
         el.textContent = (p.value != null) ? `${p.value}辆` : p.name;
         el.__markerData = p;
         el.style.opacity = '0';
-        el.style.transform = 'scale(0.85)';
+        // avoid inline transform so CSS animations can control transform
         el.style.transition = 'opacity 480ms cubic-bezier(.2,.9,.2,1), transform 480ms cubic-bezier(.2,.9,.2,1)';
         overlay.appendChild(el);
         this.overlayEls.push(el);
+        // create a DOM icon overlay so it can animate via CSS (canvas scatter may stay or be hidden)
+        try {
+          const iconEl = document.createElement('img');
+          iconEl.className = 'overlay-icon';
+          iconEl.src = makerIcon;
+          iconEl.__markerData = p;
+          iconEl.style.opacity = '0';
+          iconEl.style.transition = 'opacity 480ms cubic-bezier(.2,.9,.2,1), transform 480ms cubic-bezier(.2,.9,.2,1)';
+          overlay.appendChild(iconEl);
+          this.iconEls.push(iconEl);
+          // ensure animation runs even with scoped styles by inlining it
+          try { iconEl.style.animation = 'float-up-down 3s ease-in-out infinite'; } catch(e) { /* ignore */ }
+        } catch (e) { /* ignore */ }
         // reveal with a small delay to allow transition
         requestAnimationFrame(() => {
           setTimeout(() => {
             el.style.opacity = '1';
-            el.style.transform = 'scale(1)';
+            // reveal icon too
+            try { const ie = this.iconEls[this.iconEls.length - 1]; if(ie) ie.style.opacity = '1'; } catch(e) { /* ignore */ }
+            // inline animation for overlay text so scoped CSS doesn't block it
+            try { el.style.animation = 'float-up-down 3s ease-in-out infinite'; } catch(e) { /* ignore */ }
           }, 30);
         });
       });
 
       this.updateOverlayPositions();
+      // enable floating animation for overlay text after positioned
+      try {
+        this.overlayEls.forEach(el => el.classList.add('float-animation'));
+      } catch (e) { /* ignore */ }
     },
 
     /** 顺序点亮省份并打点动画 */
@@ -479,9 +566,21 @@ getBgRenderSize() {
           el.textContent = (p.value != null) ? `${p.value}辆` : p.name;
           el.__markerData = p;
           el.style.opacity = '1'; // 立即显示，与markicon同步
-          el.style.transform = 'scale(1)';
           overlay.appendChild(el);
           this.overlayEls.push(el);
+
+          // create DOM icon for this sequence point so it can animate (keeps parity with renderOverlayMarkers)
+          try {
+            const iconEl = document.createElement('img');
+            iconEl.className = 'overlay-icon';
+            iconEl.src = makerIcon;
+            iconEl.__markerData = p;
+            iconEl.style.opacity = '0';
+            iconEl.style.transition = 'opacity 480ms cubic-bezier(.2,.9,.2,1), transform 480ms cubic-bezier(.2,.9,.2,1)';
+            overlay.appendChild(iconEl);
+            this.iconEls.push(iconEl);
+            try { iconEl.style.animation = 'float-up-down 3s ease-in-out infinite'; } catch(e) { /* ignore */ }
+          } catch (e) { /* ignore */ }
 
           // add scatter symbol to chart with custom icon and value
           try {
@@ -498,38 +597,61 @@ getBgRenderSize() {
                 symbolOffset: this.computeSymbolOffset(symSize)
               });
               // update series on chart incrementally
-              this.chart.setOption({
-                series: [{
-                  name: 'province-points',
-                  type: 'scatter',
-                  coordinateSystem: 'geo',
-                  symbol: 'image://' + makerIcon,
-                  symbolSize: [60, 34],
-                  label: { show: false },
-                  itemStyle: {
-                    borderColor: 'rgba(0,240,230,0.95)',
-                    borderWidth: 1,
-                    shadowBlur: 16,
-                    shadowColor: 'rgba(0,240,230,0.6)'
-                  },
-                  emphasis: {
-                    focus: 'series',
-                    itemStyle: {
-                      borderColor: 'rgba(0,240,230,1)',
-                      borderWidth: 2,
-                      shadowBlur: 20,
-                      shadowColor: 'rgba(0,240,230,1)'
+              // Use effectScatter for ripple effect and scatter for the image icons.
+              try {
+                const effectData = this._sequenceSeriesData.map(d => ({ name: d.name, value: d.value }));
+                this.chart.setOption({
+                  series: [
+                    {
+                      name: 'province-effects',
+                      type: 'effectScatter',
+                      coordinateSystem: 'geo',
+                      showEffectOn: 'render',
+                      rippleEffect: {
+                        period: 3,
+                        scale: 3,
+                        brushType: 'stroke'
+                      },
+                      symbol: 'circle',
+                      // move ripple center slightly to the right (pixels)
+                      symbolOffset: [3, 0],
+                      symbolSize: 20,
+                      itemStyle: {
+                        color: 'rgba(200,212,49,0.95)',
+                        shadowBlur: 12,
+                        shadowColor: 'rgba(200,212,49,0.6)'
+                      },
+                      data: effectData
+                    },
+                    {
+                      name: 'province-points',
+                      type: 'scatter',
+                      coordinateSystem: 'geo',
+                      symbol: 'image://' + makerIcon,
+                      symbolSize: [60, 34],
+                      label: { show: false },
+                      itemStyle: {
+                        borderColor: 'rgba(0,240,230,0.95)',
+                        borderWidth: 1,
+                        shadowBlur: 16,
+                        shadowColor: 'rgba(0,240,230,0.6)'
+                      },
+                      emphasis: {
+                        focus: 'series',
+                        itemStyle: {
+                          borderColor: 'rgba(0,240,230,1)',
+                          borderWidth: 2,
+                          shadowBlur: 20,
+                          shadowColor: 'rgba(0,240,230,1)'
+                        }
+                      },
+                      data: this._sequenceSeriesData
                     }
-                  },
-                  rippleEffect: {
-                    show: true,
-                    period: 3, // 特效周期，单位秒
-                    scale: 3, // 涟漪缩放比例
-                    color: 'rgba(0,240,230,0.6)' // 涟漪颜色，与主题色一致
-                  },
-                  data: this._sequenceSeriesData
-                }]
-              }, false);
+                  ]
+                }, false);
+              } catch (err) {
+                console.warn('setOption with effectScatter failed', err);
+              }
             }
           } catch (err) {
             console.warn('adding sequence scatter failed', err);
@@ -554,6 +676,8 @@ getBgRenderSize() {
           // mark not running
           this._sequenceRunning = false;
           try { this.$emit('sequence-ended'); } catch (e) { console.warn('emit sequence-ended failed', e); }
+          // start icon float animation loop after sequence completes
+          try { this.startIconFloatLoop(); } catch (e) { /* ignore */ }
         }, total);
         this._sequenceTimers.push(endTimer);
       } catch (e) { console.warn('scheduling sequence-ended failed', e); }
@@ -564,6 +688,11 @@ getBgRenderSize() {
         this._sequenceTimers.forEach(t => clearTimeout(t));
       }
       this._sequenceTimers = [];
+      // stop icon float animation if running
+      if (this._iconFloatTimer) {
+        clearInterval(this._iconFloatTimer);
+        this._iconFloatTimer = null;
+      }
     },
 
     // 计算 symbolOffset，使图标的底部中心对齐到坐标点
@@ -575,6 +704,67 @@ getBgRenderSize() {
       else h = 0;
       // 向上偏移 height/2，使图片底部落在坐标上
       return [0, -(h / 2)];
+    },
+
+    // start periodic animation loop to make scatter icons float by updating symbolOffset
+    startIconFloatLoop() {
+      // clear existing timer
+      if (this._iconFloatTimer) {
+        clearInterval(this._iconFloatTimer);
+        this._iconFloatTimer = null;
+      }
+      // if no sequence data, nothing to animate
+      if (!Array.isArray(this._sequenceSeriesData) || this._sequenceSeriesData.length === 0) return;
+      // store base offsets for items
+      const baseOffsets = this._sequenceSeriesData.map(item => {
+        const symSize = (item && item.symbolSize) || [60, 34];
+        return this.computeSymbolOffset(symSize);
+      });
+
+      this._iconFloatTimer = setInterval(() => {
+        try {
+          const t = Date.now() * 0.004; // speed control
+          const updated = this._sequenceSeriesData.map((item, idx) => {
+            const base = baseOffsets[idx] || [0, 0];
+            const floatY = Math.sin(t + idx * 0.6) * 12; // +/-12px (larger float)
+            // copy item shallowly and update symbolOffset
+            return Object.assign({}, item, {
+              symbolOffset: [base[0], base[1] + floatY]
+            });
+          });
+          // update series data without re-rendering everything
+          this.chart.setOption({
+            series: [{
+              name: 'province-points',
+              data: updated
+            }]
+          }, false);
+          // also animate DOM overlay icons and labels (if present)
+          try {
+            const time = t;
+            // animate iconEls
+            if (Array.isArray(this.iconEls) && this.iconEls.length) {
+              this.iconEls.forEach((ie, idx) => {
+                try {
+                  const fy = Math.sin(time + idx * 0.6) * 12;
+                  ie.style.transform = `translateY(${fy}px)`;
+                } catch (e) { /* ignore per-item */ }
+              });
+            }
+            // animate overlay text labels
+            if (Array.isArray(this.overlayEls) && this.overlayEls.length) {
+              this.overlayEls.forEach((te, idx) => {
+                try {
+                  const fy = Math.sin(time + idx * 0.6) * 12;
+                  te.style.transform = `translateY(${fy}px)`;
+                } catch (e) { /* ignore per-item */ }
+              });
+            }
+          } catch (e) { /* ignore DOM animate errors */ }
+        } catch (e) {
+          console.warn('icon float loop update failed', e);
+        }
+      }, 60); // ~16.7 fps, smoother
     },
 
     // 尝试根据输入名称在注册的 geoJson features 中找到精确的 feature 名称
@@ -613,6 +803,7 @@ getBgRenderSize() {
     updateOverlayPositions() {
       const overlay = this.$refs.mapOverlay;
       if (!overlay || !this.chart) return;
+      // update text overlays
       this.overlayEls.forEach(el => {
         const p = el.__markerData;
         // normalize coord: support [lng,lat] or {lng,lat} or {lon,lat} shapes
@@ -652,6 +843,30 @@ getBgRenderSize() {
         el.style.pointerEvents = 'none';
         el.style.whiteSpace = 'nowrap';
       });
+      // update icon overlays (bottom-center align to point)
+      try {
+        this.iconEls.forEach(el => {
+          const p = el.__markerData;
+          let coord = null;
+          if (Array.isArray(p.coord) && p.coord.length >= 2) coord = p.coord;
+          else if (p && typeof p === 'object') {
+            const lng = p.coord?.[0] ?? p.lng ?? p.lon ?? p.longitude;
+            const lat = p.coord?.[1] ?? p.lat ?? p.latitude;
+            if (Number.isFinite(lng) && Number.isFinite(lat)) coord = [lng, lat];
+          }
+          if (!coord) return;
+          const pixel = this.chart.convertToPixel({ geoIndex: 0 }, coord);
+          if (!pixel || !Array.isArray(pixel)) return;
+          const sym = p.symbolSize || [60, 34];
+          const iw = Array.isArray(sym) ? sym[0] : sym;
+          const ih = Array.isArray(sym) ? sym[1] : sym;
+          const left = Math.round(pixel[0] - (iw / 2));
+          const top = Math.round(pixel[1] - ih);
+          el.style.position = 'absolute';
+          el.style.left = `${left}px`;
+          el.style.top = `${top}px`;
+        });
+      } catch (e) { /* ignore */ }
     },
     // compute actual background rendered rectangle in container coordinates
     computeBgRect() {
@@ -789,8 +1004,57 @@ getBgRenderSize() {
     transform: translateY(0px);
   }
   50% {
-    transform: translateY(-8px);
+    transform: translateY(-14px);
   }
+}
+
+
+/* 动画：打点图标上下浮动 */
+@keyframes float {
+  0%   { transform: translate(-50%, 0); }
+  50%  { transform: translate(-50%, -14px); }
+  100% { transform: translate(-50%, 0); }
+}
+/* 包裹图标+label 的容器 */
+.float-wrap {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: auto;   /* 需要响应点击 */
+  transform-origin: center bottom;
+  animation: float 2s ease-in-out infinite;
+}
+/* 图标本身 */
+.float-icon {
+  width: 44px;
+  height: 64px;
+  display: block;
+}
+/* 上方百分比 label（原来红色小条） */
+.float-label {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translateX(-50%);
+  margin-bottom: 4px;
+  background: linear-gradient(90deg, #FF3A5A, #FF6B88);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+  box-shadow: 0 0 6px rgba(255, 58, 90, 0.8);
+}
+
+/* DOM overlay icon (animated) */
+.overlay-icon {
+  position: absolute;
+  width: 60px;
+  height: 34px;
+  transform: translateZ(0);
+  pointer-events: none;
+  animation: float-up-down 3s ease-in-out infinite;
 }
 
 </style>

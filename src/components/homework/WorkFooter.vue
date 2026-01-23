@@ -33,8 +33,8 @@
             <div class="top-title">正前方视频</div>
             <div class="main-video-item">
               <WebRTCPlayerSRS
-                  srsApi="http://10.0.7.39:1985/rtc/v1/play/"
-                  streamUrl="webrtc://10.0.7.39/live/my_camera"
+                srsApi="http://10.0.7.39:1985/rtc/v1/play/"
+                streamUrl="webrtc://10.0.7.39/live/my_camera"
               />
             </div>
             
@@ -43,7 +43,7 @@
             <div class="top-title">正后方视频</div>
             <div class="main-video-item">
               <WebRTCPlayerSRS
-                srsApi="http://10.0.7.39:1985/rtc/v1/play/"
+               srsApi="http://10.0.7.39:1985/rtc/v1/play/"
                 streamUrl="webrtc://10.0.7.39/live/my_camera"
             />
             </div>
@@ -57,7 +57,7 @@
         <div class="video-small">
           <div class="video-small-item">
             <WebRTCPlayerSRS
-                srsApi="http://10.0.7.39:1985/rtc/v1/play/"
+               srsApi="http://10.0.7.39:1985/rtc/v1/play/"
                 streamUrl="webrtc://10.0.7.39/live/my_camera"
             />
           </div>
@@ -81,6 +81,7 @@
 <script>
   // eslint-disable-next-line no-unused-vars
 import WebRTCPlayerSRS from "@/components/Common/WebRTCPlayerSRS.vue";
+import {vehicleDevices} from "@/api/work/plan"
 export default {
   name: 'homeworkFooter',
   components: {
@@ -97,9 +98,50 @@ export default {
         { src: 'https://placehold.co/150x80?text=充电加水桩', name: '充电加水桩视频' },
         { src: 'https://placehold.co/150x80?text=泊车位', name: '泊车位视频' },
         { src: 'https://placehold.co/150x80?text=泊车位', name: '泊车位视频' }
-      ]
+      ],
+      vehicleId:'3',
+      zuoqianMainStream:[],
+      zuohouMainStream:[],
+      zhengqian:[],
+      zhenghou:[]
     };
   },
+  mounted(){
+    // this._vehicleDevices()
+    // this.zuoqianMainStream = this._vehicleDevices('5')
+    // this.youqianMainStream = this._vehicleDevices('7')
+    this.zhengqian = this._vehicleDevices('1')
+    // this.zhenghou = this._vehicleDevices('2')
+    console.log(this.zuoqianMainStream)
+  },
+  watch: {
+    vehicleId(newVal, oldVal) {
+      if (newVal !== oldVal) {
+        this._vehicleDevices();
+      }
+    }
+  },
+  created(){
+      this.$eventBus.$on('data-update', async (data) => {
+        // 处理数据
+        console.log(data,'data-update');
+        if (data.vehicleId) {
+          this.vehicleId = data.vehicleId;
+        }
+      });
+    },
+  methods:{
+    _vehicleDevices(pos) {
+      const query = {
+        vehicleId:this.vehicleId,
+        equipPos:pos
+      }
+      vehicleDevices(query).then(response => {
+        console.log(response)
+        return response.data[0]
+      });
+    },
+  }
 };
 </script>
 <style scoped lang="scss">

@@ -1,14 +1,25 @@
 <template>
-  <div class="project-map" ref="mapContainer"></div>
+  <div class="wrap">
+    <div class="project-map" ref="mapContainer"></div>
+  <div class="map-legend" aria-hidden="false">
+      <!-- <div class="legend-title">图例</div> -->
+      <div class="legend-item"><img class="legend-icon" :src="icons.green" alt="在线"><span class="legend-label">在线</span></div>
+        <div class="legend-item"><img class="legend-icon" :src="icons.blue" alt="作业中"><span class="legend-label">作业</span></div>
+        <div class="legend-item"><img class="legend-icon" :src="icons.yellow" alt="充电中"><span class="legend-label">补能</span></div>
+        <div class="legend-item"><img class="legend-icon" :src="icons.red" alt="异常告警"><span class="legend-label">告警</span></div>
+        <div class="legend-item"><img class="legend-icon" :src="icons.gray" alt="离线"><span class="legend-label">离线</span></div>
+    </div>
+  </div>
+
 </template>
 
 <script>
-// 仅保留设计图指定的3种图标（删除蓝色图标）
 import redIcon from '@/assets/project/hong.png';
 import greenIcon from '@/assets/project/lv.png';
-import defaultIcon from '@/assets/project/hui.png';
-import bulueIcon from '@/assets/project/lan.png';
 import yellowIcon from '@/assets/project/huang.png';
+import grayIcon from '@/assets/project/hui.png';
+import blueIcon from '@/assets/project/lan.png';
+import defaultIcon from '@/assets/project/marker.png';
 // import baiduMapConvert from '@/utils/baiduMapConvert';
 
 import { projectVehicleList,lineInfoList } from '@/api/work/plan'
@@ -41,7 +52,15 @@ export default {
       lineInfoLists:[],
       routes: [],
       projectTimer: null,
-      points:[]
+      points:[],
+      icons: {
+        red: redIcon,
+        green: greenIcon,
+        yellow: yellowIcon,
+        blue: blueIcon,
+        gray: grayIcon,
+        default: defaultIcon
+      },
     };
   },
   mounted() {
@@ -201,7 +220,7 @@ export default {
       if (['0', 'green', '正常'].includes(s)) return greenIcon;
       if (['3', 'red', '异常'].includes(s)) return redIcon;
       if (['2', 'yellow', '充电中'].includes(s)) return yellowIcon;
-      if (['1', 'bulue', '作业中'].includes(s)) return bulueIcon;
+      if (['1', 'bulue', '作业中'].includes(s)) return blueIcon;
       if (['4', 'hui', '离线'].includes(s)) return defaultIcon;
 
       return defaultIcon; // 其他状态用默认图标
@@ -425,10 +444,16 @@ export default {
 </script>
 
 <style scoped>
+  .wrap{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 30px;
+  }
 .project-map {
-  width: 100%;
+  width: 820px;
+   border-radius: 30px;
   height: 100%;
-  min-height: 480px;
   background: #052F29; /* 截图同款深色背景（地图加载前兜底） */
   position: relative;
   opacity: 0.8;
@@ -449,5 +474,54 @@ export default {
 :deep(.BMapGL_label) {
   border: none !important;
   background: transparent !important;
+}
+
+/* Legend (left-bottom) */
+.map-legend {
+  position: absolute;
+  /* left: 12px; */
+  top: 10px;
+  right: 20px;
+  z-index: 5;
+ 
+  color: #e6f7ff;
+  padding: 8px 10px;
+  border-radius: 6px;
+ 
+  font-size: 13px;
+  line-height: 1;
+  pointer-events: auto;
+  min-width: 120px;
+}
+.map-legend .legend-title {
+  font-weight: 700;
+  color: #dff8ff;
+  margin-bottom: 6px;
+  text-align: left;
+}
+.map-legend .legend-list {
+  display: flex;
+  flex-direction: row;
+  gap: 6px;
+}
+.map-legend .legend-item {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+}
+.map-legend .legend-icon {
+  width: 18px;
+  height: 18px;
+  display: inline-block;
+  margin-right: 8px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 4px rgba(0,0,0,0.5));
+  border-radius: 3px;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.03);
+}
+.map-legend .legend-label {
+  color: #dff8ff;
+  font-weight: 600;
 }
 </style>

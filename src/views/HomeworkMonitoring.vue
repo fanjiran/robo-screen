@@ -152,6 +152,25 @@ export default {
         this.initRightAside();
       }
     });
+    // if route carries vehicleId query, ask ProjectMap to load working info and set selects,
+    // then forward vehicleId to WorkContent so it connects
+    const vid = this.$route && this.$route.query && this.$route.query.vehicleId;
+    if (vid) {
+      this.$nextTick(async () => {
+        try {
+          const mapComp = this.$refs.mapComponent;
+          if (mapComp && typeof mapComp._workingInfo === 'function') {
+            // try to let map component set project/line/vehicle selects
+            await mapComp._workingInfo(vid);
+          }
+        } catch (e) {
+          console.warn('mapComp._workingInfo failed:', e);
+        } finally {
+          // emit to WorkContent to initiate connection regardless
+          try { this.$eventBus.$emit('data-update', { vehicleId: vid }); } catch(e) { /* ignore */ }
+        }
+      });
+    }
   },
   beforeUnmount() {
     // 移除全屏监听事件，避免内存泄漏

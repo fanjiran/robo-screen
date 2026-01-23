@@ -14,7 +14,7 @@
               <th>排名</th>
               <th>名称</th>
               <th>当日面积</th>
-              <th>累计面积</th>
+              <th>累计面积（m²）</th>
             </tr>
           </thead>
           <tbody>
@@ -24,9 +24,14 @@
               :class="index % 2 === 0 ? 'row-bg-dark' : 'row-bg-light'"
             >
               <td>
-                <span class="rank-badge" :class="getRankBadgeClass(index+1)">
-                  {{ index+1 }}
-                </span>
+                <template v-if="index < 3">
+                  <span class="rank-badge-img">
+                    <img :src="getRankImg(index+1)" :alt="`rank-${index+1}`" />
+                  </span>
+                </template>
+                <template v-else>
+                  <span class="rank-badge badge-default">{{ index+1 }}</span>
+                </template>
               </td>
               <td>{{ item.vehicleName }}</td>
               <td>{{ item.area }}</td>
@@ -61,6 +66,18 @@
           case 3: return 'badge-third';
           default: return 'badge-default';
         }
+      }
+      ,
+      getRankImg(rank) {
+        try {
+          if (rank === 1) return require('@/assets/project/11.svg');
+          if (rank === 2) return require('@/assets/project/13.svg');
+          if (rank === 3) return require('@/assets/project/12.svg');
+        } catch (e) {
+          // fallback to empty string if require fails
+          return '';
+        }
+        return '';
       }
     }
   };
@@ -177,8 +194,12 @@
     font-size: 12px;
     text-align: center;
   }
-  .badge-first { background-color: #FFD700; }
-  .badge-second { background-color: #C0C0C0; }
-  .badge-third { background-color: #B87333; }
+  .rank-badge-img img {
+    width: 22px;
+    height: 22px;
+    display: inline-block;
+    vertical-align: middle;
+  }
+  /* legacy badge classes removed (using inline images now) */
   .badge-default { background-color: #666; }
   </style>

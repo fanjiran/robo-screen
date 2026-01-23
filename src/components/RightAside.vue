@@ -22,7 +22,7 @@
         <div class="mileage-row">
             <div class="mileage left">
                 <div class="num">{{ serviceSummaryData?.totalArea?.nonAutonomous || 0 }}㎡</div>
-                <div class="label">非无人驾驶累计面积</div>
+                <div class="label">人工累计作业面积</div>
             </div>
 
             <div class="donut">

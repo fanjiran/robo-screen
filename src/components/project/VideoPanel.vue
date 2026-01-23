@@ -11,18 +11,18 @@
           v-for="(v, i) in videos"
           :key="i"
           class="video-cell"
-          @click="$emit('play', v)"
           role="button"
           tabindex="0"
         >
-          <WebRTCPlayerSRS
-              srsApi="http://10.0.7.39:1985/rtc/v1/play/"
-              streamUrl="webrtc://10.0.7.39/live/my_camera"
-          />
-<!--          <div class="thumb" :style="{ backgroundImage: `url(${v.src})` }">-->
-<!--            <div class="play-circle" />-->
-<!--          </div>-->
-          <div class="video-caption">{{ v.name }}</div>
+          <div class="thumb" v-if="v.mainStream" @click="onVideoClick(v)">
+            <WebRTCPlayerSRS
+                :srsApi="v.mainStream.serverUrl"
+                :streamUrl="v.mainStream.streamUrl"
+            />
+            <!-- capture layer in case player consumes pointer events -->
+            <div class="video-capture" @click.stop="onVideoClick(v)"></div>
+          </div>
+          <div class="video-caption">{{ v.componentsName }}</div>
         </div>
       </div>
     </div>
@@ -56,11 +56,31 @@ export default {
     this._projectDevices()
   },
   methods:{
-    _projectDevices() {
-      projectDevices(1).then(response => {
+   async _projectDevices() {
+      const query = {
+        tbProjectId:1,
+        equipPos:1,
+      }
+     await projectDevices(query).then(response => {
         console.log(response)
+        this.videos = response.data
       });
     },
+    onVideoClick(video) {
+      console.log(video,'image.png')
+      // try common vehicle id fields
+      const vehicleId = video.vehicleId
+      // emit play as before for video playback
+      this.$emit('play', video);
+      // navigate to HomeworkMonitoring and pass vehicleId as query if present
+      if (vehicleId) {
+        try {
+          this.$router.push({ name: 'HomeworkMonitoring', query: { vehicleId } });
+        } catch (e) {
+          // ignore navigation errors
+        }
+      }
+    }
   }
 };
 </script>
@@ -139,6 +159,15 @@ export default {
   position: relative;
   box-shadow: 0 6px 18px rgba(0,0,0,0.35);
   overflow: hidden;
+}
+.video-capture {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: transparent;
+  cursor: pointer;
 }
 .play-circle {
   position: absolute;

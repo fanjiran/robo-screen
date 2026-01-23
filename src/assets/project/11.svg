@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="_图层_2" data-name="图层 2" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 131 178">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: url(#_未命名的渐变_555);
+      }
+
+      .cls-2 {
+        fill: url(#_未命名的渐变_422);
+      }
+
+      .cls-3 {
+        fill: url(#_未命名的渐变_495);
+      }
+
+      .cls-4 {
+        fill: url(#_未命名的渐变_283);
+      }
+
+      .cls-5 {
+        fill: url(#_未命名的渐变_296);
+      }
+
+      .cls-6 {
+        fill: url(#_未命名的渐变_291);
+      }
+
+      .cls-7 {
+        fill: #f8f3ea;
+      }
+
+      .cls-8 {
+        fill: #f82c23;
+      }
+
+      .cls-9 {
+        fill: #e5920e;
+      }
+
+      .cls-10 {
+        fill: #2671f7;
+      }
+
+      .cls-11 {
+        fill: url(#_未命名的渐变_283-2);
+      }
+    </style>
+    <linearGradient id="_未命名的渐变_283" data-name="未命名的渐变 283" x1="65.5" y1="54.26" x2="65.5" y2="34.53" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#b6660c"/>
+      <stop offset="1" stop-color="#f1a52d"/>
+    </linearGradient>
+    <linearGradient id="_未命名的渐变_283-2" data-name="未命名的渐变 283" y1="178" x2="65.5" y2="46.45" xlink:href="#_未命名的渐变_283"/>
+    <linearGradient id="_未命名的渐变_291" data-name="未命名的渐变 291" x1="65.5" y1="175.53" x2="65.5" y2="48.92" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fda400"/>
+      <stop offset=".56" stop-color="#ffc000"/>
+      <stop offset="1" stop-color="#fdaf00"/>
+    </linearGradient>
+    <linearGradient id="_未命名的渐变_296" data-name="未命名的渐变 296" x1="23.16" y1="65.83" x2="108.35" y2="159.18" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fffdfc"/>
+      <stop offset="1" stop-color="#fdaf00" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="_未命名的渐变_555" data-name="未命名的渐变 555" cx="65.5" cy="112.29" fx="65.5" fy="112.29" r="44.93" gradientTransform="translate(.45 .24)" gradientUnits="userSpaceOnUse">
+      <stop offset=".91" stop-color="#f3c635"/>
+      <stop offset="1" stop-color="#faae00"/>
+    </radialGradient>
+    <linearGradient id="_未命名的渐变_495" data-name="未命名的渐变 495" x1="65.5" y1="150.46" x2="65.5" y2="74" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff500"/>
+      <stop offset="1" stop-color="#ffd400"/>
+    </linearGradient>
+    <linearGradient id="_未命名的渐变_422" data-name="未命名的渐变 422" x1="65.5" y1="123.33" x2="65.5" y2="74" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fffdfc" stop-opacity="0"/>
+      <stop offset="1" stop-color="#fffdfc"/>
+    </linearGradient>
+  </defs>
+  <g id="_图层_1-2" data-name="图层 1">
+    <g>
+      <path class="cls-4" d="M84.85,34.53H46.15c-2.43,0-4.4,1.98-4.4,4.42v15.32h47.49v-15.32c0-2.44-1.97-4.42-4.4-4.42Zm-.11,17.27H46.26v-9.91c0-1.79,1.45-3.25,3.23-3.25h32.02c1.79,0,3.23,1.45,3.23,3.25v9.91Z"/>
+      <g>
+        <ellipse class="cls-11" cx="65.5" cy="112.23" rx="65.5" ry="65.77"/>
+        <ellipse class="cls-6" cx="65.5" cy="112.23" rx="63.04" ry="63.31"/>
+        <ellipse class="cls-5" cx="65.5" cy="112.23" rx="63.04" ry="63.31"/>
+        <ellipse class="cls-1" cx="65.5" cy="112.23" rx="44.62" ry="44.81"/>
+        <ellipse class="cls-3" cx="65.5" cy="112.23" rx="38.07" ry="38.23"/>
+        <path class="cls-9" d="M51.79,125.58h9.22v-24.77h-7.99v-6.44c4.67-.88,7.7-2.05,10.73-3.92h7.64v35.14h7.82v8.43h-27.41v-8.43Z"/>
+        <path class="cls-2" d="M65.5,96.19c17.18,0,31.7,11.43,36.44,27.13,1.06-3.51,1.64-7.24,1.64-11.1,0-21.11-17.05-38.23-38.07-38.23s-38.07,17.12-38.07,38.23c0,3.86,.58,7.59,1.64,11.1,4.74-15.7,19.25-27.13,36.44-27.13Z"/>
+      </g>
+      <g>
+        <rect class="cls-7" x="51.99" width="27.02" height="38.64"/>
+        <rect class="cls-8" x="51.99" width="9.01" height="38.64"/>
+        <rect class="cls-10" x="70" width="9.01" height="38.64"/>
+      </g>
+    </g>
+  </g>
+</svg>
